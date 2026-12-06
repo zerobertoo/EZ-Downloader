@@ -1,21 +1,40 @@
 use super::args::validate_proxy;
-use super::DownloadManager;
+use super::{DownloadManager, DownloadOptions};
 use crate::settings::{Preset, Settings};
 use tauri::AppHandle;
+
+pub(super) fn proxy_args(proxy: Option<String>) -> Vec<String> {
+    proxy
+        .map(|valid| vec!["--proxy".to_string(), valid])
+        .unwrap_or_default()
+}
 
 impl DownloadManager {
     /// Proxy padrão das configurações. Um valor inválido (arquivo editado à mão)
     /// é ignorado com aviso em vez de derrubar todos os downloads e buscas.
-    pub(super) fn default_proxy_args(&self) -> Vec<String> {
-        let Some(proxy) = self.settings.get().default_proxy else {
-            return Vec::new();
-        };
+    pub(super) fn default_proxy(&self) -> Option<String> {
+        let proxy = self.settings.get().default_proxy?;
         match validate_proxy(&proxy) {
-            Ok(valid) => vec!["--proxy".to_string(), valid],
+            Ok(valid) => Some(valid),
             Err(error) => {
                 log::warn!("Proxy padrão ignorado: {error}");
-                Vec::new()
+                None
             }
+        }
+    }
+
+    pub(super) fn default_proxy_args(&self) -> Vec<String> {
+        proxy_args(self.default_proxy())
+    }
+
+    /// Proxy do item (validado) ou, sem ele, o padrão das configurações.
+    pub(super) fn effective_proxy(
+        &self,
+        options: &DownloadOptions,
+    ) -> Result<Option<String>, String> {
+        match &options.proxy {
+            Some(proxy) => validate_proxy(proxy).map(Some),
+            None => Ok(self.default_proxy()),
         }
     }
 

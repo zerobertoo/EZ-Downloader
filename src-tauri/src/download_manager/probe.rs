@@ -1,5 +1,6 @@
 use super::args::{cookies_browser_args, push_ejs_args, validate_media_url};
 use super::process::run_probe;
+use super::settings::proxy_args;
 use super::{DownloadManager, FormatsResult};
 use crate::format_parser::{classify_ytdlp_error, parse_formats, YtdlpInfo};
 use crate::playlist::{parse_playlist, PlaylistResult};
@@ -13,7 +14,8 @@ impl DownloadManager {
     pub fn get_available_formats(&self, url: &str) -> Result<FormatsResult, String> {
         let mut args = vec!["--dump-json".to_string(), "--no-warnings".to_string()];
         push_ejs_args(&mut args, self.qjs_bin.as_deref());
-        args.extend(self.default_proxy_args());
+        let proxy = self.default_proxy();
+        args.extend(proxy_args(proxy.clone()));
         args.push(validate_media_url(url)?);
         let ytdlp_bin = self.current_ytdlp_bin();
         let output = run_probe(&ytdlp_bin, &args, FORMATS_PROBE_TIMEOUT)?;
@@ -21,6 +23,8 @@ impl DownloadManager {
         if output.code == 0 {
             let info: YtdlpInfo = serde_json::from_str(&output.stdout)
                 .map_err(|e| format!("Erro ao processar formatos: {e}"))?;
+            self.info_cache
+                .store(url, &output.stdout, proxy, super::unix_now());
             let formats = parse_formats(&info);
             Ok(FormatsResult {
                 formats,

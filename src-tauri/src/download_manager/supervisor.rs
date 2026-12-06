@@ -12,8 +12,8 @@ impl DownloadManager {
     /// Inicia o processo de um item já promovido a ativo e deixa uma thread
     /// supervisionando até o fim.
     pub(super) fn launch(&self, app: &AppHandle, item: QueueItem) {
-        let args = match self.build_download_args(&item) {
-            Ok(args) => args,
+        let (args, _uses_cached_info) = match self.build_download_args(&item, true) {
+            Ok(built) => built,
             Err(error) => {
                 self.finish(app, &item, "failed", None, None, Some(error));
                 return;
