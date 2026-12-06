@@ -40,6 +40,10 @@ export function formatDuration(totalSeconds: number): string {
  * Heurística de playlist: cobre YouTube (?list=), páginas /playlist e sets do
  * SoundCloud. Sem --no-playlist o yt-dlp baixa a playlist inteira sem avisar.
  */
+export function shouldAutoFetchOnPaste(value: string, mode: "basic" | "advanced"): boolean {
+  return mode === "advanced" && !/\s/.test(value) && isValidUrl(value) && !looksLikePlaylist(value);
+}
+
 export function looksLikePlaylist(url: string): boolean {
   try {
     const parsed = new URL(url);

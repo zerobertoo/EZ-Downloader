@@ -79,7 +79,8 @@
 .panel__meta { font-size: 0.8125rem; color: var(--text-3); font-variant-numeric: tabular-nums; flex-shrink: 0; }
 .panel__actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
-.loading { display: flex; align-items: center; gap: 20px; }
+.loading { display: flex; flex-direction: column; gap: 18px; }
+.loading__status { display: flex; align-items: center; gap: 20px; }
 .loading .tape { width: 112px; }
 .loading__title { font-size: 1.0625rem; letter-spacing: -0.015em; }
 .loading__text { color: var(--text-2); font-size: 0.875rem; margin-top: 2px; }

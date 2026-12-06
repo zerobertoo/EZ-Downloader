@@ -7,10 +7,25 @@ import {
   isHttpUrl,
   looksLikePlaylist,
   parseUrlList,
+  shouldAutoFetchOnPaste,
   singleVideoUrlOf,
   urlHintFor,
 } from "./utils";
 import { UI_STRINGS } from "./state";
+
+describe("shouldAutoFetchOnPaste", () => {
+  it("busca sozinho só com um link de vídeo no Modo Avançado", () => {
+    expect(shouldAutoFetchOnPaste("https://www.youtube.com/watch?v=abc", "advanced")).toBe(true);
+    expect(shouldAutoFetchOnPaste("https://www.youtube.com/watch?v=abc", "basic")).toBe(false);
+  });
+
+  it("não busca com vários links, playlist ou texto inválido", () => {
+    expect(shouldAutoFetchOnPaste("https://youtu.be/a https://youtu.be/b", "advanced")).toBe(false);
+    expect(shouldAutoFetchOnPaste("https://www.youtube.com/playlist?list=PL1", "advanced")).toBe(false);
+    expect(shouldAutoFetchOnPaste("não é link", "advanced")).toBe(false);
+    expect(shouldAutoFetchOnPaste("", "advanced")).toBe(false);
+  });
+});
 
 describe("errorMessage", () => {
   it("usa a mensagem de um Error", () => {
