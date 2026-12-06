@@ -71,6 +71,12 @@ jobs:
       - name: Site tests
         run: npm run test:site
 
+      - name: Script tests
+        run: npm run test:scripts
+
+      - name: Tauri versions aligned
+        run: npm run check:tauri-versions
+
       - name: Create placeholder bundled binaries
         # tauri-build's build.rs requires bundle.resources (resources/bin) to
         # exist at compile time. CI doesn't need real yt-dlp/ffmpeg binaries

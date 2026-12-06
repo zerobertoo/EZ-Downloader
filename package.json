@@ -19,10 +19,12 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:site": "node --test site/asset-picker.test.mjs site/background.test.mjs",
+    "test:scripts": "node --test scripts/check-tauri-versions.test.cjs",
+    "check:tauri-versions": "node scripts/check-tauri-versions.cjs",
     "tauri": "tauri"
   },
   "dependencies": {
-    "@tauri-apps/api": "^2",
+    "@tauri-apps/api": "~2.12.5",
     "@tauri-apps/plugin-clipboard-manager": "^2.5.0",
     "@tauri-apps/plugin-dialog": "^2",
     "@tauri-apps/plugin-opener": "^2",
