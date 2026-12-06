@@ -248,9 +248,9 @@ mod tests {
 
     #[test]
     fn deduplicates_combined_and_video_only_formats_at_the_same_height() {
-        // 22 (combined) and 137/399 (video-only, different codecs) all sit at
-        // 1080p — should collapse into a single generic resolution entry, not
-        // one per underlying format_id/codec.
+        // 22 (combinado) e 137/399 (só vídeo, codecs diferentes) ficam todos em
+        // 1080p e devem virar uma única entrada genérica de resolução, não uma
+        // por format_id/codec.
         let formats = vec![
             combined_format("22", "mp4", 720),
             video_format("137", "mp4", 1080),
@@ -263,9 +263,9 @@ mod tests {
 
     #[test]
     fn resolution_entries_use_a_generic_height_capped_selector_not_a_specific_format_id() {
-        // Regression: picking a raw video-only format_id (e.g. "137") downloads
-        // video with no audio track, and hardcoding ids breaks once YouTube
-        // stops offering that exact id for the client yt-dlp picks.
+        // Regressão: escolher um format_id só de vídeo (ex: "137") baixava vídeo
+        // sem áudio, e fixar ids quebra quando o YouTube deixa de oferecer aquele
+        // id para o cliente que o yt-dlp escolher.
         let result = parse_formats(&info_with(vec![video_format("137", "mp4", 1080)]));
         let entry = result.iter().find(|f| f.height == Some(1080)).unwrap();
         assert_eq!(entry.id, "bv*[height<=1080]+ba/b");

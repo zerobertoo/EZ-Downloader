@@ -79,7 +79,6 @@ mod tests {
     use super::*;
     use std::time::{SystemTime, UNIX_EPOCH};
 
-    /// Caminho único em temp_dir pra cada teste, sem crate extra.
     fn temp_history_path(test_name: &str) -> PathBuf {
         let nanos = SystemTime::now()
             .duration_since(UNIX_EPOCH)

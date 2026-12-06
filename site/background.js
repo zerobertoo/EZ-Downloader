@@ -238,7 +238,6 @@ function initBackground() {
       ctx.fill();
     });
 
-    // Nó recém-visitado: anel curto, o "chegou aqui" da rede.
     for (const f of flashes) {
       const p = f.t / FLASH_LIFE;
       const n = nodes[f.node];
@@ -249,7 +248,6 @@ function initBackground() {
       ctx.stroke();
     }
 
-    // Pacotes: o elemento que se move e brilha.
     for (const p of packets) {
       const edge = edges[p.edge];
       const from = nodes[p.from];

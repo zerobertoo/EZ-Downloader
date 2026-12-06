@@ -1,4 +1,3 @@
-/// Campos do yt-dlp que o usuário pode usar no template, no formato `{campo}`.
 const ALLOWED_FIELDS: &[(&str, &str)] = &[
     ("title", "title"),
     ("uploader", "uploader"),

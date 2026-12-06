@@ -72,8 +72,6 @@ pub(super) fn cookies_browser_args(browser: &str) -> Result<Vec<String>, String>
     ])
 }
 
-/// Valida o formato aceito pelo --limit-rate do yt-dlp: número (com ou sem
-/// decimal) seguido de um sufixo de unidade opcional (K/M/G, maiúsculo ou não).
 fn validate_limit_rate(raw: &str) -> Result<String, String> {
     let raw = raw.trim();
     let numeric_part = match raw.chars().last() {

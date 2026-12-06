@@ -1,4 +1,3 @@
-/* ── Botões ─────────────────────────────────────────────────── */
 .btn {
   position: relative;
   display: inline-flex;
@@ -65,7 +64,6 @@
 @keyframes key-press { 0% { transform: translateY(0); } 40% { transform: translateY(3px); } 100% { transform: translateY(0); } }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* ── Segmented ─────────────────────────────────────────────── */
 .seg {
   position: relative;
   display: inline-flex;
@@ -104,7 +102,6 @@
 .seg--tape .seg__thumb { background: var(--accent); }
 .seg--tape .seg__item[aria-checked="true"] { color: var(--on-accent); }
 
-/* ── Toggle: checkbox e switch ─────────────────────────────── */
 .toggle { display: flex; align-items: flex-start; gap: 12px; cursor: pointer; padding: 6px 0; }
 .toggle.is-disabled { opacity: 0.5; cursor: not-allowed; }
 .toggle__input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
@@ -149,7 +146,6 @@
 .toggle__input:active + .toggle__track .toggle__knob { width: 22px; }
 .toggle__input:checked:active + .toggle__track .toggle__knob { transform: translateX(12px); }
 
-/* ── Campos ────────────────────────────────────────────────── */
 .field { display: flex; flex-direction: column; gap: 8px; }
 .field__label { display: flex; align-items: baseline; gap: 8px; font-weight: 700; font-size: 0.8125rem; color: var(--text); }
 .field__optional { font-weight: 500; font-size: 0.75rem; color: var(--text-3); }
@@ -181,7 +177,6 @@
 
 @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
 
-/* ── Select e listbox ──────────────────────────────────────── */
 .select {
   display: flex; align-items: center; gap: 10px;
   width: 100%; height: 44px; padding: 0 12px 0 14px;
@@ -218,7 +213,6 @@
 .select__option-detail { font-size: 0.8125rem; color: var(--text-3); font-variant-numeric: tabular-nums; }
 .select__check { display: flex; color: var(--accent); }
 
-/* ── Camada flutuante, popover, tooltip, diálogo, toast ────── */
 #layer-root { position: fixed; inset: 0; z-index: 1000; pointer-events: none; }
 #layer-root > * { pointer-events: auto; }
 
@@ -303,7 +297,6 @@
 @keyframes toast-out { to { opacity: 0; transform: translateX(24px); } }
 @keyframes toast-timer { to { transform: scaleX(0); } }
 
-/* ── Disclosure ────────────────────────────────────────────── */
 .disclosure { border-radius: var(--radius-lg); background: var(--surface-1); border: 1px solid var(--line); }
 .disclosure__trigger { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 0 16px; border-radius: inherit; text-align: left; }
 .disclosure__title { font-weight: 700; font-size: 0.9375rem; }
@@ -317,7 +310,6 @@
 .disclosure__inner > :first-child { margin-top: 4px; }
 .disclosure__inner > :last-child { margin-bottom: 18px; }
 
-/* ── Barra de progresso ────────────────────────────────────── */
 .bar { position: relative; height: 8px; border-radius: 99px; background: var(--surface-4); overflow: hidden; }
 .bar__fill {
   position: absolute; inset: 0;
@@ -330,7 +322,6 @@
 .bar.is-indeterminate .bar__fill { transform: none; width: 38%; animation: bar-slide 1.3s var(--ease-in-out) infinite; }
 @keyframes bar-slide { from { transform: translateX(-100%); } to { transform: translateX(270%); } }
 
-/* ── Seletor de data e hora ────────────────────────────────── */
 .datepicker { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
 .datepicker__head { display: flex; align-items: center; justify-content: space-between; }
 .datepicker__title { font-size: 0.9375rem; text-transform: capitalize; }

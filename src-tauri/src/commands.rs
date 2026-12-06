@@ -265,7 +265,6 @@ pub fn open_path(app: AppHandle, path: String) -> Result<(), String> {
         .map_err(|e| e.to_string())
 }
 
-/// Analisa o arquivo baixado: codecs e se vale converter pra H.264/AAC.
 #[tauri::command]
 pub async fn analyze_media(
     converter: State<'_, ConversionManager>,
@@ -277,8 +276,7 @@ pub async fn analyze_media(
         .map_err(|e| e.to_string())?
 }
 
-/// Inicia a conversão em background (fim via evento "conversion-finished").
-/// `id` é o do download de origem.
+/// O fim chega via evento "conversion-finished"; `id` é o do download de origem.
 #[tauri::command]
 pub async fn start_conversion(
     app: AppHandle,

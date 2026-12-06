@@ -26,7 +26,6 @@ impl DownloadManager {
         });
     }
 
-    /// Promove os itens da fila aos slots livres e inicia seus processos.
     /// Só grava e emite quando algo foi promovido: quem muda a fila por
     /// outro motivo já persiste por conta própria.
     pub fn pump(&self, app: &AppHandle) {

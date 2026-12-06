@@ -23,8 +23,6 @@ use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
 use tauri_plugin_log::{Target, TargetKind};
 use tauri_plugin_updater::UpdaterExt;
 
-/// Atualiza o yt-dlp embutido baixando o binário mais recente para o
-/// diretório de dados do app — sem precisar de uma release nova do app.
 async fn update_ytdlp_flow(app: AppHandle, silent: bool) {
     let result = tauri::async_runtime::spawn_blocking({
         let app = app.clone();
@@ -264,7 +262,6 @@ pub fn run() {
                 data_dir.join("queue.json"),
                 data_dir.join("settings.json"),
             );
-            // Itens que ficaram em espera na sessão anterior voltam a andar.
             manager.pump(&handle);
             manager.start_scheduler(&handle);
             app.manage(manager);

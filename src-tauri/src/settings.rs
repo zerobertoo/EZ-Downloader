@@ -22,7 +22,6 @@ pub struct Settings {
 pub const MAX_PRESETS: usize = 30;
 const MAX_PRESET_NAME_LENGTH: usize = 40;
 
-/// Combinação nomeada de opções de download reaproveitável com um clique.
 #[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase", default)]
 pub struct Preset {

@@ -24,9 +24,9 @@ impl ProcessHandle {
     }
 }
 
-/// Spawns `bin` with `args`, streaming stdout line-by-line to `on_stdout_line`.
-/// Returns a handle for cancellation plus a join handle that resolves once the
-/// process exits (or is killed by `timeout`).
+/// Executa `bin` repassando o stdout linha a linha para `on_stdout_line`.
+/// Devolve um handle de cancelamento e um join handle que resolve quando o
+/// processo termina (ou é morto pelo `timeout`).
 pub fn spawn_process<F, G>(
     bin: &str,
     args: &[String],

@@ -113,7 +113,6 @@ export async function openAdvancedPlaylistSelection(url: string, retryAsSingleVi
 
 let submitting = false;
 
-/** Modo Avançado, depois de escolher o formato: enfileira o vídeo carregado. */
 export async function handleDownload() {
   if (state.phase !== "ready" || !state.selectedFormat || submitting) return;
   if (!state.downloadPath) {

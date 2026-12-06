@@ -72,8 +72,6 @@ function renderUrlHint() {
   refs.playlistHint.classList.toggle("is-hidden", !hint);
 }
 
-/* ── Busca de formatos (Modo Avançado) ─────────────────────── */
-
 let fetchSequence = 0;
 
 export async function handleFetchFormats() {
@@ -166,8 +164,6 @@ function applySelectedFormat(id: string | undefined) {
   refs.formatInfo.textContent = parts.join(" · ");
 }
 
-/* ── Pasta de destino ──────────────────────────────────────── */
-
 export function showDownloadPath() {
   const path = state.downloadPath;
   refs.destinationPath.textContent = path ? shortenPath(path, 3) : "Nenhuma pasta escolhida";
@@ -188,8 +184,6 @@ async function chooseDownloadPath() {
   }
 }
 
-/* ── Troca de modo ─────────────────────────────────────────── */
-
 function applyMode(next: AppMode, advanced: ReturnType<typeof createAdvancedOptions>) {
   closeSelection();
   setMode(next);
@@ -202,8 +196,6 @@ function applyMode(next: AppMode, advanced: ReturnType<typeof createAdvancedOpti
   setPhase("idle");
   renderUrlHint();
 }
-
-/* ── Montagem da tela ──────────────────────────────────────── */
 
 export function buildApp(root: HTMLElement) {
   const advanced = createAdvancedOptions();

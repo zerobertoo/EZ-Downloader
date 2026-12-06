@@ -244,7 +244,6 @@ export function createAdvancedOptions() {
     };
   }
 
-  /** Há algo preenchido que a troca de modo descartaria? */
   function hasInput(): boolean {
     return Boolean(
       sectionStart.input.value.trim() || sectionEnd.input.value.trim() || subtitles.checked || subtitleLangs.input.value.trim() ||
