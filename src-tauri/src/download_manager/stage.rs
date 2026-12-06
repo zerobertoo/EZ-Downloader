@@ -250,8 +250,6 @@ impl StageTracker {
     }
 }
 
-/// Para consultas sem progresso de download (a busca de formatos): entrega só
-/// as mudanças de etapa da extração.
 pub(super) fn stage_line_sink(
     on_stage: impl Fn(StageUpdate) + Send + 'static,
 ) -> impl FnMut(&str) + Send + 'static {
