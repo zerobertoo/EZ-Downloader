@@ -27,7 +27,6 @@ impl DownloadManager {
         proxy_args(self.default_proxy())
     }
 
-    /// Proxy do item (validado) ou, sem ele, o padrão das configurações.
     pub(super) fn effective_proxy(
         &self,
         options: &DownloadOptions,

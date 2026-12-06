@@ -87,7 +87,6 @@ impl DownloadManager {
         }
     }
 
-    /// Nova tentativa do mesmo item; `None` se o processo nem chegou a abrir.
     fn retry_attempt(
         &self,
         app: &AppHandle,
