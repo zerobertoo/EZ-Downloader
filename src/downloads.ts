@@ -18,8 +18,8 @@ import { progressBar, type ProgressBarControl } from "./components/progress";
 import { createTape, type TapeControl } from "./components/tape";
 import { toast } from "./components/toast";
 import { prefs } from "./prefs";
-import { formatElapsed, stageLabel } from "./stages";
-import type { DownloadStageEvent } from "./bridge";
+import { formatElapsed, itemLabel, progressDetail, stageLabel } from "./stages";
+import type { DownloadItemPosition, DownloadStageEvent } from "./bridge";
 import { UI_STRINGS, state, type ConversionState, type DownloadItem } from "./state";
 import { errorMessage, friendlyErrorMessage, looksLikePlaylist } from "./utils";
 import { loadHistory } from "./ui/history";
@@ -78,6 +78,10 @@ function newItem(fields: Pick<DownloadItem, "id" | "url" | "title" | "formatLabe
     speed: null,
     eta: null,
     stage: null,
+    downloadedBytes: null,
+    totalBytes: null,
+    fragments: null,
+    playlistItem: null,
     error: null,
     resultPath: null,
     filePath: null,
@@ -184,7 +188,9 @@ function metaFor(item: DownloadItem): HTMLElement[] {
       return [h("span", {}, UI_STRINGS.statusPaused)];
     case "active": {
       const stats = [item.speed, item.eta ? `faltam ${item.eta}` : null].filter(Boolean).join(" · ");
-      return [h("span", {}, activeLabel(item)), stats ? h("span", { class: "mono" }, stats) : h("span")];
+      const detail = [item.playlistItem ? itemLabel(item.playlistItem) : null, progressDetail(item)].filter(Boolean).join(" · ");
+      const label = detail ? `${activeLabel(item)} · ${detail}` : activeLabel(item);
+      return [h("span", {}, label), stats ? h("span", { class: "mono" }, stats) : h("span")];
     }
     case "done":
       return [h("span", { class: "mono", title: item.resultPath ?? "" }, item.resultPath ? shortenPath(item.resultPath, 3) : UI_STRINGS.statusDone)];
@@ -317,6 +323,9 @@ export function updateDownloadProgress(progress: DownloadProgress) {
   item.percent = clamp(progress.percent, 0, 100);
   item.speed = progress.speed;
   item.eta = progress.eta;
+  item.downloadedBytes = progress.downloadedBytes;
+  item.totalBytes = progress.totalBytes;
+  item.fragments = progress.fragments;
 
   const card = cards.get(progress.id);
   if (!card) return;
@@ -331,6 +340,18 @@ export function handleDownloadStage(stage: DownloadStageEvent) {
   if (!item || item.phase !== "active") return;
   item.stage = { key: stage.key, detail: stage.detail, since: Date.now() };
   const card = cards.get(stage.id);
+  if (card) paintMeta(card.meta, item);
+}
+
+export function handleDownloadItem(position: DownloadItemPosition) {
+  const item = state.downloads.get(position.id);
+  if (!item || item.phase !== "active") return;
+  item.playlistItem = { index: position.index, count: position.count };
+  item.percent = 0;
+  item.downloadedBytes = null;
+  item.totalBytes = null;
+  item.fragments = null;
+  const card = cards.get(position.id);
   if (card) paintMeta(card.meta, item);
 }
 

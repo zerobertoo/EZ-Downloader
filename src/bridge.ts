@@ -39,6 +39,15 @@ export interface DownloadProgress {
   percent: number;
   speed: string | null;
   eta: string | null;
+  downloadedBytes: number | null;
+  totalBytes: number | null;
+  fragments: [number, number] | null;
+}
+
+export interface DownloadItemPosition {
+  id: string;
+  index: number;
+  count: number;
 }
 
 export interface StageUpdate {
@@ -284,6 +293,9 @@ export const bridge = {
 
   onDownloadStage: (callback: (stage: DownloadStageEvent) => void): Promise<UnlistenFn> =>
     listen<DownloadStageEvent>("download-stage", (event) => callback(event.payload)),
+
+  onDownloadItem: (callback: (position: DownloadItemPosition) => void): Promise<UnlistenFn> =>
+    listen<DownloadItemPosition>("download-item", (event) => callback(event.payload)),
 
   onFormatsStage: (callback: (stage: StageUpdate) => void): Promise<UnlistenFn> =>
     listen<StageUpdate>("formats-stage", (event) => callback(event.payload)),

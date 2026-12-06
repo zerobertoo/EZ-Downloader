@@ -108,6 +108,10 @@ export interface DownloadItem {
   speed: string | null;
   eta: string | null;
   stage: { key: string; detail: string | null; since: number } | null;
+  downloadedBytes: number | null;
+  totalBytes: number | null;
+  fragments: [number, number] | null;
+  playlistItem: { index: number; count: number } | null;
   error: string | null;
   resultPath: string | null;
   filePath: string | null;
