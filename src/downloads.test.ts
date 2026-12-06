@@ -22,6 +22,7 @@ import {
   handleDebugCommand,
   handleDebugLine,
   handleDownloadFinished,
+  handleDownloadStage,
   startOptimization,
   withoutSchedule,
   syncQueue,
@@ -178,6 +179,20 @@ describe("progresso e término", () => {
     updateDownloadProgress({ id: "a", percent: 50, speed: null, eta: null });
     updateDownloadProgress({ id: "fantasma", percent: 50, speed: null, eta: null });
     expect(state.downloads.get("a")!.percent).toBe(0);
+  });
+
+  it("guarda a etapa atual do item ativo e a limpa ao terminar", () => {
+    handleDownloadStage({ id: "a", key: "merging", detail: null });
+    expect(state.downloads.get("a")!.stage).toMatchObject({ key: "merging", detail: null });
+    handleDownloadFinished({ id: "a", status: "cancelled", path: null, filePath: null, error: null });
+    expect(state.downloads.get("a")!.stage).toBeNull();
+  });
+
+  it("ignora etapa de item que não existe ou não está ativo", () => {
+    handleDownloadStage({ id: "fantasma", key: "merging", detail: null });
+    handleDownloadFinished({ id: "a", status: "cancelled", path: null, filePath: null, error: null });
+    handleDownloadStage({ id: "a", key: "merging", detail: null });
+    expect(state.downloads.get("a")!.stage).toBeNull();
   });
 
   it("conclusão marca 100% e guarda os caminhos", () => {

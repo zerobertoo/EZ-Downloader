@@ -18,6 +18,7 @@ mod queue_ops;
 mod records;
 mod scheduler;
 mod settings;
+mod stage;
 mod supervisor;
 
 use args::{
@@ -236,6 +237,10 @@ impl DownloadManager {
         args.push(output_template.to_string_lossy().to_string());
         args.push("--progress".to_string());
         args.push("--newline".to_string());
+        args.push("--progress-template".to_string());
+        args.push(stage::DOWNLOAD_TEMPLATE.to_string());
+        args.push("--progress-template".to_string());
+        args.push(stage::POSTPROCESS_TEMPLATE.to_string());
         args.push("--no-warnings".to_string());
         args.push("--encoding".to_string());
         args.push("utf-8".to_string());

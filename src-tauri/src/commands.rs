@@ -6,7 +6,7 @@ use crate::preview::VideoPreview;
 use crate::queue::QueueItem;
 use crate::settings::{Preset, Settings};
 use serde::Serialize;
-use tauri::{AppHandle, Manager, State};
+use tauri::{AppHandle, Emitter, Manager, State};
 use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_opener::OpenerExt;
 
@@ -39,6 +39,7 @@ pub fn get_app_info(app: AppHandle) -> AppInfo {
 
 #[tauri::command]
 pub async fn get_formats(
+    app: AppHandle,
     manager: State<'_, DownloadManager>,
     url: String,
 ) -> Result<FormatsResult, String> {
@@ -46,9 +47,13 @@ pub async fn get_formats(
         return Err("URL inválida".to_string());
     }
     let manager = manager.inner().clone();
-    tauri::async_runtime::spawn_blocking(move || manager.get_available_formats(&url))
-        .await
-        .map_err(|e| e.to_string())?
+    tauri::async_runtime::spawn_blocking(move || {
+        manager.get_available_formats(&url, move |stage| {
+            let _ = app.emit("formats-stage", stage);
+        })
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 #[tauri::command]

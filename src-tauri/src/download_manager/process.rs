@@ -1,13 +1,12 @@
 use super::args::{is_unrecognized_remote_components_error, without_remote_components};
-use super::events::{DebugCommand, DebugLine, DownloadProgress};
+use super::events::{DebugCommand, DebugLine, DownloadProgress, DownloadStage};
+use super::stage::{is_template_line, Emission, ProgressRouter};
 use crate::format_parser::classify_ytdlp_error;
 use crate::process_runner::{spawn_process, ProcessHandle, ProcessOutput};
-use regex::Regex;
 use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 use tauri::{AppHandle, Emitter};
-
-const PROGRESS_THROTTLE_MS: u128 = 500;
 
 /// Formata o comando pro painel "Modo Nerd" — só exibição, nunca reexecutado.
 fn format_command_for_display(bin: &str, args: &[String]) -> String {
@@ -41,13 +40,17 @@ pub(super) fn read_final_file_path(path_file: &Path) -> Option<String> {
 
 /// Roda uma consulta síncrona (sem streaming de progresso, ex: --dump-json)
 /// com fallback automático se o binário for velho demais pro --remote-components.
-pub(super) fn run_probe(
+pub(super) fn run_probe<G>(
     ytdlp_bin: &str,
     args: &[String],
     timeout: Duration,
-) -> Result<ProcessOutput, String> {
+    make_on_stderr: impl Fn() -> G,
+) -> Result<ProcessOutput, String>
+where
+    G: FnMut(&str) + Send + 'static,
+{
     let started = Instant::now();
-    let (_, join) = spawn_process(ytdlp_bin, args, Some(timeout), |_| {}, |_| {})?;
+    let (_, join) = spawn_process(ytdlp_bin, args, Some(timeout), |_| {}, make_on_stderr())?;
     let output = join
         .join()
         .map_err(|_| "Erro interno ao aguardar processo".to_string())??;
@@ -60,7 +63,13 @@ pub(super) fn run_probe(
     if output.code != 0 && is_unrecognized_remote_components_error(&output.stderr) {
         let fallback_started = Instant::now();
         let fallback_args = without_remote_components(args);
-        let (_, join) = spawn_process(ytdlp_bin, &fallback_args, Some(timeout), |_| {}, |_| {})?;
+        let (_, join) = spawn_process(
+            ytdlp_bin,
+            &fallback_args,
+            Some(timeout),
+            |_| {},
+            make_on_stderr(),
+        )?;
         let fallback_output = join
             .join()
             .map_err(|_| "Erro interno ao aguardar processo".to_string())??;
@@ -97,60 +106,67 @@ pub(super) fn spawn_attempt(
         },
     );
 
-    let progress_re =
-        Regex::new(r"\[download\]\s+([\d.]+)%(?:.*?at\s+(\S+/s).*?ETA\s+([\d:]+))?").unwrap();
-    let progress_app = app.clone();
-    let progress_id = id.to_string();
-    let mut last_progress = Instant::now()
-        .checked_sub(Duration::from_millis(PROGRESS_THROTTLE_MS as u64 + 1))
-        .unwrap_or_else(Instant::now);
+    let router = Arc::new(Mutex::new(ProgressRouter::default()));
 
-    let debug_stdout_app = app.clone();
-    let debug_stdout_id = id.to_string();
-    let debug_stderr_app = app.clone();
-    let debug_stderr_id = id.to_string();
-
-    let on_stdout = move |line: &str| {
-        let _ = debug_stdout_app.emit(
-            "download-debug-line",
-            DebugLine {
-                id: debug_stdout_id.clone(),
-                stream: "stdout",
-                text: line.to_string(),
-            },
-        );
-        let Some(caps) = progress_re.captures(line) else {
-            return;
-        };
-        let percent: f64 = caps
-            .get(1)
-            .and_then(|m| m.as_str().parse().ok())
-            .unwrap_or(0.0);
-        let now = Instant::now();
-        if now.duration_since(last_progress).as_millis() > PROGRESS_THROTTLE_MS || percent == 100.0
-        {
-            let payload = DownloadProgress {
-                id: progress_id.clone(),
-                percent,
-                speed: caps.get(2).map(|m| m.as_str().to_string()),
-                eta: caps.get(3).map(|m| m.as_str().to_string()),
-            };
-            let _ = progress_app.emit("download-progress", payload);
-            last_progress = now;
+    let make_handler = |stream: &'static str| {
+        let app = app.clone();
+        let id = id.to_string();
+        let router = Arc::clone(&router);
+        move |line: &str| {
+            if !is_template_line(line) {
+                let _ = app.emit(
+                    "download-debug-line",
+                    DebugLine {
+                        id: id.clone(),
+                        stream,
+                        text: line.to_string(),
+                    },
+                );
+            }
+            let emissions = router.lock().unwrap().route(line, Instant::now());
+            for emission in emissions {
+                emit_for_item(&app, &id, emission);
+            }
         }
     };
-    let on_stderr = move |line: &str| {
-        let _ = debug_stderr_app.emit(
-            "download-debug-line",
-            DebugLine {
-                id: debug_stderr_id.clone(),
-                stream: "stderr",
-                text: line.to_string(),
-            },
-        );
-    };
 
-    spawn_process(ytdlp_bin, args, None, on_stdout, on_stderr)
+    spawn_process(
+        ytdlp_bin,
+        args,
+        None,
+        make_handler("stdout"),
+        make_handler("stderr"),
+    )
+}
+
+fn emit_for_item(app: &AppHandle, id: &str, emission: Emission) {
+    match emission {
+        Emission::Stage(stage) => {
+            let _ = app.emit(
+                "download-stage",
+                DownloadStage {
+                    id: id.to_string(),
+                    key: stage.key,
+                    detail: stage.detail,
+                },
+            );
+        }
+        Emission::Progress {
+            percent,
+            speed,
+            eta,
+        } => {
+            let _ = app.emit(
+                "download-progress",
+                DownloadProgress {
+                    id: id.to_string(),
+                    percent,
+                    speed,
+                    eta,
+                },
+            );
+        }
+    }
 }
 
 /// Traduz o resultado do processo pro status final do download:

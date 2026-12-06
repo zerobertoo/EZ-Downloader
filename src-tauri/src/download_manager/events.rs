@@ -9,6 +9,15 @@ pub(super) struct DownloadProgress {
     pub eta: Option<String>,
 }
 
+/// Etapa atual de um item, emitida no evento "download-stage". `key` é um
+/// identificador estável; o texto em português fica no frontend.
+#[derive(Debug, Serialize, Clone)]
+pub(super) struct DownloadStage {
+    pub id: String,
+    pub key: &'static str,
+    pub detail: Option<String>,
+}
+
 #[derive(Debug, Serialize)]
 pub struct FormatsResult {
     pub formats: Vec<FormatOption>,

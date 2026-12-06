@@ -1,4 +1,4 @@
-import { bridge, type FormatOption, type VideoPreview } from "./bridge";
+import { bridge, type FormatOption, type StageUpdate, type VideoPreview } from "./bridge";
 import { button } from "./components/button";
 import { switchControl } from "./components/checkbox";
 import { confirmDialog } from "./components/dialog";
@@ -16,6 +16,7 @@ import { bindDownloadDeps, handleDownload, handleQuickDownload, openAdvancedPlay
 import { currentMode, setMode, type AppMode } from "./mode";
 import { BROWSERS, prefs, type QuickFormat } from "./prefs";
 import { UI_STRINGS, state, type Phase } from "./state";
+import { formatElapsed, stageLabel } from "./stages";
 import { THEMES, currentThemeId, setTheme } from "./theme";
 import { errorMessage, formatFileSize, isValidUrl, looksLikePlaylist, shouldAutoFetchOnPaste, urlHintFor } from "./utils";
 import { createAdvancedOptions } from "./ui/advanced";
@@ -73,6 +74,25 @@ function renderUrlHint() {
 }
 
 let fetchSequence = 0;
+let fetchStage: StageUpdate & { since: number } | null = null;
+let fetchStageTimer: ReturnType<typeof setInterval> | undefined;
+
+function paintFetchStage() {
+  if (!fetchStage) return;
+  const label = stageLabel(fetchStage.key, fetchStage.detail);
+  refs.loadingText.textContent = `${label}… ${formatElapsed(Date.now() - fetchStage.since)}`;
+}
+
+export function handleFormatsStage(stage: StageUpdate) {
+  if (state.phase !== "fetching") return;
+  fetchStage = { ...stage, since: Date.now() };
+  paintFetchStage();
+}
+
+function stopFetchStage() {
+  clearInterval(fetchStageTimer);
+  fetchStage = null;
+}
 
 export async function handleFetchFormats() {
   if (state.phase === "fetching") return;
@@ -90,6 +110,9 @@ export async function handleFetchFormats() {
   state.videoMetadata = { title: null, thumbnail: null, uploader: null };
   const fetchToken = ++fetchSequence;
   showPreview(null);
+  stopFetchStage();
+  refs.loadingText.textContent = "Iniciando a busca…";
+  fetchStageTimer = setInterval(paintFetchStage, 1000);
   setPhase("fetching");
 
   // Sem await: a prévia chega em ~0,5 s e só vale enquanto esta mesma busca ainda carrega.
@@ -102,6 +125,7 @@ export async function handleFetchFormats() {
 
   try {
     const result = await bridge.getFormats(url);
+    stopFetchStage();
     if (!result.formats || result.formats.length === 0) throw new Error(UI_STRINGS.errorNoFormats);
     state.formats = result.formats;
     state.videoMetadata = { title: result.title || null, thumbnail: result.thumbnail || null, uploader: result.uploader || null };
@@ -109,6 +133,7 @@ export async function handleFetchFormats() {
     showVideo();
     setPhase("ready");
   } catch (error) {
+    stopFetchStage();
     console.error("Failed to fetch formats:", error);
     state.currentUrl = "";
     setPhase("idle");
@@ -292,7 +317,7 @@ export function buildApp(root: HTMLElement) {
     loadingPreview,
     h("div", { class: "loading__status" }, loadingTape.element, h("div", {}, loadingTitle, loadingText))
   );
-  Object.assign(refs, { loadingPanel, loadingPreview, loadingPreviewThumbnail, loadingPreviewTitle, loadingPreviewAuthor });
+  Object.assign(refs, { loadingPanel, loadingText, loadingPreview, loadingPreviewThumbnail, loadingPreviewTitle, loadingPreviewAuthor });
 
   const videoThumbnail = h("img", { alt: "Miniatura do vídeo" });
   const videoTitle = h("h2", { class: "video__title" });

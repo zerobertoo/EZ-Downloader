@@ -45,8 +45,6 @@ export const UI_STRINGS = {
   errorMaxConcurrent: "Não foi possível alterar o limite de downloads simultâneos",
   hintUrlChanged: "O link mudou. Toque em Buscar para carregar este vídeo",
   progressStarting: "Iniciando",
-  progressDownloading: "Baixando",
-  progressFinalizing: "Finalizando",
   progressComplete: "Concluído",
   statusDone: "Concluído",
   statusFailed: "Falhou",
@@ -109,6 +107,7 @@ export interface DownloadItem {
   percent: number;
   speed: string | null;
   eta: string | null;
+  stage: { key: string; detail: string | null; since: number } | null;
   error: string | null;
   resultPath: string | null;
   filePath: string | null;

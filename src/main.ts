@@ -1,13 +1,13 @@
 import "./styles.css";
 import { bridge } from "./bridge";
-import { buildApp, render, showDownloadPath } from "./app";
+import { buildApp, handleFormatsStage, render, showDownloadPath } from "./app";
 import { toast } from "./components/toast";
 import { PATH_STORAGE_KEY, UI_STRINGS, state } from "./state";
 import { safeStorageGet, safeStorageRemove } from "./components/dom";
 import { initMode } from "./mode";
 import { initShortcuts } from "./shortcuts";
 import { initTheme } from "./theme";
-import { handleConversionFinished, handleDebugCommand, handleDebugLine, handleDownloadFinished, initDownloadsUI, syncQueue, updateConversionProgress, updateDownloadProgress } from "./downloads";
+import { handleConversionFinished, handleDebugCommand, handleDebugLine, handleDownloadFinished, handleDownloadStage, initDownloadsUI, syncQueue, updateConversionProgress, updateDownloadProgress } from "./downloads";
 import { initClipboardUI } from "./ui/clipboard";
 import { initHistoryUI, loadHistory } from "./ui/history";
 import { refs } from "./ui/refs";
@@ -54,6 +54,8 @@ async function start() {
 
     await bridge.onQueueChanged((items) => syncQueue(items));
     await bridge.onDownloadProgress((progress) => updateDownloadProgress(progress));
+    await bridge.onDownloadStage((stage) => handleDownloadStage(stage));
+    await bridge.onFormatsStage((stage) => handleFormatsStage(stage));
     await bridge.onDownloadFinished((finished) => handleDownloadFinished(finished));
     await bridge.onConversionProgress((progress) => updateConversionProgress(progress));
     await bridge.onConversionFinished((finished) => handleConversionFinished(finished));
