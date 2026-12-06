@@ -21,8 +21,6 @@ pub(super) struct DownloadItemPosition {
     pub count: u32,
 }
 
-/// Etapa atual de um item, emitida no evento "download-stage". `key` é um
-/// identificador estável; o texto em português fica no frontend.
 #[derive(Debug, Serialize, Clone)]
 pub(super) struct DownloadStage {
     pub id: String,
