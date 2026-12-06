@@ -8,12 +8,42 @@ use crate::queue::QueueItem;
 use tauri::{AppHandle, Emitter};
 use tauri_plugin_notification::NotificationExt;
 
+struct Attempt {
+    status: &'static str,
+    path: Option<String>,
+    error: Option<String>,
+    stderr: Option<String>,
+    cancelled: bool,
+}
+
+/// O reaproveitamento nunca pode ser a causa de uma falha: links expirados,
+/// arquivo apagado ou JSON incompatível com um yt-dlp atualizado se resolvem
+/// com uma nova extração pela URL.
+pub(super) fn should_retry_without_cached_info(
+    used_cache: bool,
+    status: &str,
+    cancelled: bool,
+) -> bool {
+    used_cache && status == "failed" && !cancelled
+}
+
+pub(super) fn url_retry_args(
+    url_args: Vec<String>,
+    remote_components_removed: bool,
+) -> Vec<String> {
+    if remote_components_removed {
+        without_remote_components(&url_args)
+    } else {
+        url_args
+    }
+}
+
 impl DownloadManager {
     /// Inicia o processo de um item já promovido a ativo e deixa uma thread
     /// supervisionando até o fim.
     pub(super) fn launch(&self, app: &AppHandle, item: QueueItem) {
-        let args = match self.build_download_args(&item) {
-            Ok(args) => args,
+        let (args, uses_cached_info) = match self.build_download_args(&item, true) {
+            Ok(built) => built,
             Err(error) => {
                 self.finish(app, &item, "failed", None, None, Some(error));
                 return;
@@ -48,7 +78,56 @@ impl DownloadManager {
 
         let manager = self.clone();
         let app = app.clone();
-        std::thread::spawn(move || manager.supervise(&app, item, args, ytdlp_bin, join));
+        std::thread::spawn(move || {
+            manager.supervise(&app, item, args, uses_cached_info, ytdlp_bin, join)
+        });
+    }
+
+    fn collect_attempt(
+        &self,
+        id: &str,
+        join: std::thread::JoinHandle<Result<ProcessOutput, String>>,
+        output_dir: &str,
+    ) -> Attempt {
+        let output = join
+            .join()
+            .map_err(|_| "Erro interno ao aguardar processo".to_string())
+            .and_then(|r| r);
+        let stderr = output.as_ref().ok().map(|o| o.stderr.clone());
+        let cancelled = self.cancelled.lock().unwrap().remove(id);
+        let (status, path, error) = final_status(output, cancelled, output_dir);
+        Attempt {
+            status,
+            path,
+            error,
+            stderr,
+            cancelled,
+        }
+    }
+
+    fn retry_attempt(
+        &self,
+        app: &AppHandle,
+        ytdlp_bin: &str,
+        args: &[String],
+        item: &QueueItem,
+    ) -> Option<Attempt> {
+        let id = &item.id;
+        let (handle, join) = match spawn_attempt(app, ytdlp_bin, args, id) {
+            Ok(pair) => pair,
+            Err(e) => {
+                log::error!("Download {id}: retry could not start: {e}");
+                return None;
+            }
+        };
+        self.active
+            .lock()
+            .unwrap()
+            .insert(id.clone(), handle.clone());
+        if self.paused.lock().unwrap().contains(id) || self.cancelled.lock().unwrap().contains(id) {
+            handle.kill();
+        }
+        Some(self.collect_attempt(id, join, &item.output_dir))
     }
 
     /// Aguarda o fim do processo e decide o destino do item: volta pra fila
@@ -58,57 +137,62 @@ impl DownloadManager {
         app: &AppHandle,
         item: QueueItem,
         args: Vec<String>,
+        uses_cached_info: bool,
         ytdlp_bin: String,
         join: std::thread::JoinHandle<Result<ProcessOutput, String>>,
     ) {
         let id = item.id.clone();
-        let output = join
-            .join()
-            .map_err(|_| "Erro interno ao aguardar processo".to_string())
-            .and_then(|r| r);
-        let stderr_text = output.as_ref().ok().map(|o| o.stderr.clone());
-
-        let mut was_cancelled = self.cancelled.lock().unwrap().remove(&id);
-        let (mut status, mut path, mut error) =
-            final_status(output, was_cancelled, &item.output_dir);
+        let mut attempt = self.collect_attempt(&id, join, &item.output_dir);
+        let mut was_cancelled = attempt.cancelled;
+        let mut args = args;
+        let mut remote_components_removed = false;
 
         // Binário de yt-dlp desatualizado (auto-update falhou) não conhece
         // --remote-components ainda: reexecuta sem a flag em vez de deixar
         // todo download quebrar por causa de uma flag opcional.
-        if status == "failed"
-            && stderr_text
+        if attempt.status == "failed"
+            && attempt
+                .stderr
                 .as_deref()
                 .is_some_and(is_unrecognized_remote_components_error)
         {
             log::info!(
                 "Download {id}: binário de yt-dlp não suporta --remote-components, tentando sem EJS"
             );
-            let retry_args = without_remote_components(&args);
-            match spawn_attempt(app, &ytdlp_bin, &retry_args, &id) {
-                Ok((handle, retry_join)) => {
-                    self.active
-                        .lock()
-                        .unwrap()
-                        .insert(id.clone(), handle.clone());
-                    if self.paused.lock().unwrap().contains(&id)
-                        || self.cancelled.lock().unwrap().contains(&id)
-                    {
-                        handle.kill();
-                    }
-                    let retry_output = retry_join
-                        .join()
-                        .map_err(|_| "Erro interno ao aguardar processo".to_string())
-                        .and_then(|r| r);
-                    let retry_cancelled = self.cancelled.lock().unwrap().remove(&id);
-                    was_cancelled = was_cancelled || retry_cancelled;
-                    let (s, p, e) = final_status(retry_output, retry_cancelled, &item.output_dir);
-                    status = s;
-                    path = p;
-                    error = e;
-                }
-                Err(e) => log::error!("Falha ao tentar novamente sem --remote-components: {e}"),
+            args = without_remote_components(&args);
+            remote_components_removed = true;
+            if let Some(retry) = self.retry_attempt(app, &ytdlp_bin, &args, &item) {
+                was_cancelled = was_cancelled || retry.cancelled;
+                attempt = retry;
             }
         }
+
+        // Pausa também mata o processo e sai como "failed": não é motivo de retry.
+        let was_paused_now = self.paused.lock().unwrap().contains(&id);
+        if should_retry_without_cached_info(
+            uses_cached_info,
+            attempt.status,
+            was_cancelled || was_paused_now,
+        ) {
+            log::info!("Download {id}: failed with cached info JSON, retrying from URL");
+            self.info_cache.invalidate(&item.url);
+            match self.build_download_args(&item, false) {
+                Ok((url_args, _)) => {
+                    let url_args = url_retry_args(url_args, remote_components_removed);
+                    if let Some(retry) = self.retry_attempt(app, &ytdlp_bin, &url_args, &item) {
+                        was_cancelled = was_cancelled || retry.cancelled;
+                        attempt = retry;
+                    }
+                }
+                Err(e) => log::error!("Could not rebuild download args from URL: {e}"),
+            }
+        }
+        let Attempt {
+            status,
+            path,
+            error,
+            ..
+        } = attempt;
 
         self.active.lock().unwrap().remove(&id);
         let path_file = path_file_for(&id);
@@ -198,5 +282,38 @@ impl DownloadManager {
             finished_at: chrono::Utc::now().to_rfc3339(),
         });
         self.pump(app);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn any_failure_with_cached_info_retries_from_url() {
+        assert!(should_retry_without_cached_info(true, "failed", false));
+        assert!(!should_retry_without_cached_info(false, "failed", false));
+        assert!(!should_retry_without_cached_info(true, "failed", true));
+        assert!(!should_retry_without_cached_info(true, "done", false));
+    }
+
+    #[test]
+    fn url_retry_keeps_remote_components_removed() {
+        let url_args = vec![
+            "-f".to_string(),
+            "best".to_string(),
+            "--remote-components".to_string(),
+            "ejs:github".to_string(),
+            "https://y/v".to_string(),
+        ];
+        assert_eq!(
+            url_retry_args(url_args.clone(), true),
+            vec![
+                "-f".to_string(),
+                "best".to_string(),
+                "https://y/v".to_string()
+            ]
+        );
+        assert_eq!(url_retry_args(url_args.clone(), false), url_args);
     }
 }

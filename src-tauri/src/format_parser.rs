@@ -144,6 +144,9 @@ pub fn classify_ytdlp_error(stderr: &str) -> String {
     if stderr.contains("not installed") {
         return "Erro ao processar o vídeo: ffmpeg não encontrado.".to_string();
     }
+    if stderr.contains("HTTP Error 403") && !stderr.contains("[youtube]") {
+        return "O site bloqueou este download (Erro 403). Se o vídeo exigir login, selecione \"usar cookies do navegador\" nas opções e tente de novo.".to_string();
+    }
     if stderr.contains("HTTP Error 403") {
         return "O YouTube bloqueou este download (Erro 403). Faça login no YouTube pelo Chrome, selecione \"usar cookies do navegador\" nas opções e tente de novo.".to_string();
     }
@@ -352,6 +355,19 @@ mod tests {
         let msg =
             classify_ytdlp_error("ERROR: unable to download video data: HTTP Error 403: Forbidden");
         assert!(msg.contains("403"));
+    }
+
+    #[test]
+    fn forbidden_error_blames_youtube_only_for_youtube_extractor() {
+        let youtube = classify_ytdlp_error(
+            "ERROR: [youtube] abc: unable to download video data: HTTP Error 403: Forbidden",
+        );
+        assert!(youtube.contains("YouTube"));
+        let tiktok = classify_ytdlp_error(
+            "ERROR: [TikTok] 123: unable to download video data: HTTP Error 403: Forbidden",
+        );
+        assert!(tiktok.contains("O site bloqueou este download (Erro 403)"));
+        assert!(!tiktok.contains("YouTube"));
     }
 
     #[test]

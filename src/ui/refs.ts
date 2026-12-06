@@ -19,6 +19,10 @@ export interface Refs {
   offerUse: HTMLButtonElement;
   offerDismiss: HTMLButtonElement;
   loadingPanel: HTMLElement;
+  loadingPreview: HTMLElement;
+  loadingPreviewThumbnail: HTMLImageElement;
+  loadingPreviewTitle: HTMLElement;
+  loadingPreviewAuthor: HTMLElement;
   videoPanel: HTMLElement;
   videoThumbnail: HTMLImageElement;
   videoTitle: HTMLElement;

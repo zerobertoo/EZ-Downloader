@@ -7,6 +7,7 @@ mod history;
 mod output_template;
 mod paths;
 mod playlist;
+mod preview;
 mod process_runner;
 mod queue;
 mod settings;
@@ -305,6 +306,7 @@ pub fn run() {
             commands::get_version,
             commands::get_app_info,
             commands::get_formats,
+            commands::get_preview,
             commands::start_download,
             commands::cancel_download,
             commands::pause_download,

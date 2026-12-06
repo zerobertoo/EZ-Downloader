@@ -21,6 +21,12 @@ export interface FormatOption {
   filesize?: number;
 }
 
+export interface VideoPreview {
+  title: string;
+  author: string | null;
+  thumbnail: string | null;
+}
+
 export interface FormatsResult {
   formats: FormatOption[];
   title: string | null;
@@ -164,6 +170,8 @@ export const bridge = {
   getAppInfo: (): Promise<AppInfo> => invoke("get_app_info"),
 
   getFormats: (url: string): Promise<FormatsResult> => invoke("get_formats", { url }),
+
+  getPreview: (url: string): Promise<VideoPreview | null> => invoke("get_preview", { url }),
 
   /** Retorna o id do download imediatamente — o fim chega via evento "download-finished". */
   startDownload: (

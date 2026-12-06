@@ -1,4 +1,4 @@
-import { bridge, type FormatOption } from "./bridge";
+import { bridge, type FormatOption, type VideoPreview } from "./bridge";
 import { button } from "./components/button";
 import { switchControl } from "./components/checkbox";
 import { confirmDialog } from "./components/dialog";
@@ -17,7 +17,7 @@ import { currentMode, setMode, type AppMode } from "./mode";
 import { BROWSERS, prefs, type QuickFormat } from "./prefs";
 import { UI_STRINGS, state, type Phase } from "./state";
 import { THEMES, currentThemeId, setTheme } from "./theme";
-import { errorMessage, formatFileSize, isValidUrl, looksLikePlaylist, urlHintFor } from "./utils";
+import { errorMessage, formatFileSize, isValidUrl, looksLikePlaylist, shouldAutoFetchOnPaste, urlHintFor } from "./utils";
 import { createAdvancedOptions } from "./ui/advanced";
 import { createMessage } from "./ui/feedback";
 import { refs } from "./ui/refs";
@@ -74,6 +74,8 @@ function renderUrlHint() {
 
 /* ── Busca de formatos (Modo Avançado) ─────────────────────── */
 
+let fetchSequence = 0;
+
 export async function handleFetchFormats() {
   if (state.phase === "fetching") return;
   const url = urlValue();
@@ -88,7 +90,17 @@ export async function handleFetchFormats() {
   state.formats = [];
   state.selectedFormat = null;
   state.videoMetadata = { title: null, thumbnail: null, uploader: null };
+  const fetchToken = ++fetchSequence;
+  showPreview(null);
   setPhase("fetching");
+
+  // Sem await: a prévia chega em ~0,5 s e só vale enquanto esta mesma busca ainda carrega.
+  void bridge
+    .getPreview(url)
+    .catch(() => null)
+    .then((preview) => {
+      if (preview && fetchToken === fetchSequence && state.phase === "fetching") showPreview(preview);
+    });
 
   try {
     const result = await bridge.getFormats(url);
@@ -104,6 +116,16 @@ export async function handleFetchFormats() {
     setPhase("idle");
     refs.message.error(`${UI_STRINGS.errorFetchFormats} ${errorMessage(error)}`);
   }
+}
+
+function showPreview(preview: VideoPreview | null) {
+  refs.loadingPreview.classList.toggle("is-hidden", !preview);
+  refs.loadingPreviewTitle.textContent = preview?.title ?? "";
+  refs.loadingPreviewAuthor.textContent = preview?.author ? `Por ${preview.author}` : "";
+  const image = refs.loadingPreviewThumbnail;
+  image.classList.remove("is-loaded");
+  image.onload = () => image.classList.add("is-loaded");
+  image.src = preview?.thumbnail ?? "";
 }
 
 function showVideo() {
@@ -268,8 +290,17 @@ export function buildApp(root: HTMLElement) {
   loadingTape.update("loading", 0);
   const loadingTitle = h("h2", { class: "loading__title" }, "Buscando informações...");
   const loadingText = h("p", { class: "loading__text" }, "Lendo os formatos disponíveis");
-  const loadingPanel = h("section", { class: "panel loading rise is-hidden", role: "status", "aria-live": "polite" }, loadingTape.element, h("div", {}, loadingTitle, loadingText));
-  refs.loadingPanel = loadingPanel;
+  const loadingPreviewThumbnail = h("img", { alt: "Miniatura do vídeo" });
+  const loadingPreviewTitle = h("h2", { class: "video__title" });
+  const loadingPreviewAuthor = h("p", { class: "video__by" });
+  const loadingPreview = h("div", { class: "video loading__preview is-hidden" }, h("div", { class: "video__thumb" }, loadingPreviewThumbnail), h("div", {}, loadingPreviewTitle, loadingPreviewAuthor));
+  const loadingPanel = h(
+    "section",
+    { class: "panel loading rise is-hidden", role: "status", "aria-live": "polite" },
+    loadingPreview,
+    h("div", { class: "loading__status" }, loadingTape.element, h("div", {}, loadingTitle, loadingText))
+  );
+  Object.assign(refs, { loadingPanel, loadingPreview, loadingPreviewThumbnail, loadingPreviewTitle, loadingPreviewAuthor });
 
   const videoThumbnail = h("img", { alt: "Miniatura do vídeo" });
   const videoTitle = h("h2", { class: "video__title" });
@@ -389,6 +420,9 @@ export function buildApp(root: HTMLElement) {
         if (value && /^https?:\/\/\S+$/.test(value)) void handleQuickDownload();
       });
     }
+    requestAnimationFrame(() => {
+      if (shouldAutoFetchOnPaste(urlValue(), currentMode())) void handleFetchFormats();
+    });
   });
 
   bindDownloadDeps({ advanced, setPhase, render });

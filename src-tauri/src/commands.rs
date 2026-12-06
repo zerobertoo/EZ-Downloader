@@ -2,6 +2,7 @@ use crate::convert::{ConversionManager, MediaReport};
 use crate::download_manager::{DownloadManager, DownloadOptions, FormatsResult};
 use crate::history::HistoryEntry;
 use crate::playlist::PlaylistResult;
+use crate::preview::VideoPreview;
 use crate::queue::QueueItem;
 use crate::settings::{Preset, Settings};
 use serde::Serialize;
@@ -48,6 +49,20 @@ pub async fn get_formats(
     tauri::async_runtime::spawn_blocking(move || manager.get_available_formats(&url))
         .await
         .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+pub async fn get_preview(
+    manager: State<'_, DownloadManager>,
+    url: String,
+) -> Result<Option<VideoPreview>, String> {
+    let proxy = manager.default_proxy();
+    Ok(tauri::async_runtime::spawn_blocking(move || {
+        crate::preview::fetch_preview(&url, proxy.as_deref())
+    })
+    .await
+    .ok()
+    .flatten())
 }
 
 #[allow(clippy::too_many_arguments)]

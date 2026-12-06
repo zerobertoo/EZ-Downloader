@@ -11,6 +11,7 @@ use uuid::Uuid;
 
 mod args;
 mod events;
+mod info_cache;
 mod probe;
 mod process;
 mod queue_ops;
@@ -21,7 +22,7 @@ mod supervisor;
 
 use args::{
     cookies_browser_args, limit_rate_args, push_ejs_args, quick_download_args, section_arg,
-    sponsorblock_args, subtitles_args, validate_extra_args, validate_media_url, validate_proxy,
+    sponsorblock_args, subtitles_args, validate_extra_args, validate_media_url,
 };
 pub use events::FormatsResult;
 use process::path_file_for;
@@ -55,6 +56,7 @@ pub struct DownloadManager {
     settings: Arc<SettingsStore>,
     history: Arc<HistoryStore>,
     default_download_path: PathBuf,
+    info_cache: Arc<info_cache::InfoCache>,
 }
 
 impl DownloadManager {
@@ -85,6 +87,9 @@ impl DownloadManager {
             settings,
             history: Arc::new(HistoryStore::new(history_path)),
             default_download_path,
+            info_cache: Arc::new(info_cache::InfoCache::new(
+                std::env::temp_dir().join("ez-downloader-info"),
+            )),
         }
     }
 
@@ -130,7 +135,7 @@ impl DownloadManager {
         };
         // Valida agora: um erro nas opções chega na hora pro frontend, em vez
         // de só aparecer quando o item chegar ao topo da fila.
-        self.build_download_args(&item)?;
+        self.build_download_args(&item, true)?;
 
         let id = item.id.clone();
         {
@@ -150,8 +155,13 @@ impl DownloadManager {
 
     /// Monta os args do yt-dlp para um item. O yt-dlp grava em `path_file` o
     /// caminho do arquivo final (após mover/mesclar), sem mexer no stdout que
-    /// alimenta o progresso.
-    fn build_download_args(&self, item: &QueueItem) -> Result<Vec<String>, String> {
+    /// alimenta o progresso. Devolve também se os args usam o JSON guardado da
+    /// busca de formatos; `allow_cached_info = false` força a extração pela URL.
+    fn build_download_args(
+        &self,
+        item: &QueueItem,
+        allow_cached_info: bool,
+    ) -> Result<(Vec<String>, bool), String> {
         let format = item.format.as_str();
         let options = &item.options;
         let name_template = crate::output_template::to_ytdlp_template(
@@ -210,12 +220,8 @@ impl DownloadManager {
         if let Some(mode) = &options.sponsorblock {
             args.extend(sponsorblock_args(mode)?);
         }
-        if let Some(proxy) = &options.proxy {
-            args.push("--proxy".to_string());
-            args.push(validate_proxy(proxy)?);
-        } else {
-            args.extend(self.default_proxy_args());
-        }
+        let proxy = self.effective_proxy(options)?;
+        args.extend(settings::proxy_args(proxy.clone()));
         if let Some(extra) = &options.extra_args {
             args.extend(validate_extra_args(extra)?);
         }
@@ -233,8 +239,27 @@ impl DownloadManager {
         args.push("--no-warnings".to_string());
         args.push("--encoding".to_string());
         args.push("utf-8".to_string());
-        args.push(validate_media_url(&item.url)?);
-        Ok(args)
+        let url = validate_media_url(&item.url)?;
+        let cached_info = allow_cached_info
+            .then(|| {
+                info_cache::info_json_source(
+                    &self.info_cache,
+                    &url,
+                    info_cache::uses_browser_cookies(options),
+                    proxy.as_deref(),
+                    unix_now(),
+                )
+            })
+            .flatten();
+        let uses_cached_info = cached_info.is_some();
+        match cached_info {
+            Some(path) => {
+                args.push("--load-info-json".to_string());
+                args.push(path.to_string_lossy().to_string());
+            }
+            None => args.push(url),
+        }
+        Ok((args, uses_cached_info))
     }
 
     pub fn queue_items(&self) -> Vec<QueueItem> {
