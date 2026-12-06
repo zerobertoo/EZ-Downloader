@@ -18,6 +18,8 @@ import { progressBar, type ProgressBarControl } from "./components/progress";
 import { createTape, type TapeControl } from "./components/tape";
 import { toast } from "./components/toast";
 import { prefs } from "./prefs";
+import { formatElapsed, stageLabel } from "./stages";
+import type { DownloadStageEvent } from "./bridge";
 import { UI_STRINGS, state, type ConversionState, type DownloadItem } from "./state";
 import { errorMessage, friendlyErrorMessage, looksLikePlaylist } from "./utils";
 import { loadHistory } from "./ui/history";
@@ -75,6 +77,7 @@ function newItem(fields: Pick<DownloadItem, "id" | "url" | "title" | "formatLabe
     percent: 0,
     speed: null,
     eta: null,
+    stage: null,
     error: null,
     resultPath: null,
     filePath: null,
@@ -165,10 +168,12 @@ function queuedStatusLabel(item: DownloadItem): string {
   return `${UI_STRINGS.statusScheduled} ${when}`;
 }
 
-function progressLabel(percent: number): string {
-  if (percent < 15) return UI_STRINGS.progressStarting;
-  if (percent < 90) return UI_STRINGS.progressDownloading;
-  return UI_STRINGS.progressFinalizing;
+
+function activeLabel(item: DownloadItem): string {
+  if (!item.stage) return UI_STRINGS.progressStarting;
+  const label = stageLabel(item.stage.key, item.stage.detail);
+  if (item.stage.key === "downloading") return label;
+  return `${label}… ${formatElapsed(Date.now() - item.stage.since)}`;
 }
 
 function metaFor(item: DownloadItem): HTMLElement[] {
@@ -179,7 +184,7 @@ function metaFor(item: DownloadItem): HTMLElement[] {
       return [h("span", {}, UI_STRINGS.statusPaused)];
     case "active": {
       const stats = [item.speed, item.eta ? `faltam ${item.eta}` : null].filter(Boolean).join(" · ");
-      return [h("span", {}, progressLabel(item.percent)), stats ? h("span", { class: "mono" }, stats) : h("span")];
+      return [h("span", {}, activeLabel(item)), stats ? h("span", { class: "mono" }, stats) : h("span")];
     }
     case "done":
       return [h("span", { class: "mono", title: item.resultPath ?? "" }, item.resultPath ? shortenPath(item.resultPath, 3) : UI_STRINGS.statusDone)];
@@ -230,6 +235,15 @@ export function renderDownloads() {
 
 export function initDownloadsUI() {
   renderDownloads();
+  setInterval(repaintRunningStages, 1000);
+}
+
+function repaintRunningStages() {
+  for (const item of state.downloads.values()) {
+    if (item.phase !== "active" || !item.stage || item.stage.key === "downloading") continue;
+    const card = cards.get(item.id);
+    if (card) paintMeta(card.meta, item);
+  }
 }
 
 async function runQueueAction(action: () => Promise<void>) {
@@ -312,10 +326,19 @@ export function updateDownloadProgress(progress: DownloadProgress) {
   paintMeta(card.meta, item);
 }
 
+export function handleDownloadStage(stage: DownloadStageEvent) {
+  const item = state.downloads.get(stage.id);
+  if (!item || item.phase !== "active") return;
+  item.stage = { key: stage.key, detail: stage.detail, since: Date.now() };
+  const card = cards.get(stage.id);
+  if (card) paintMeta(card.meta, item);
+}
+
 export function handleDownloadFinished(payload: DownloadFinished) {
   const item = state.downloads.get(payload.id);
   if (!item) return;
   item.phase = payload.status;
+  item.stage = null;
   item.resultPath = payload.path;
   item.filePath = payload.filePath;
   item.error = payload.error;

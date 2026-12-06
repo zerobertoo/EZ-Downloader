@@ -41,6 +41,15 @@ export interface DownloadProgress {
   eta: string | null;
 }
 
+export interface StageUpdate {
+  key: string;
+  detail: string | null;
+}
+
+export interface DownloadStageEvent extends StageUpdate {
+  id: string;
+}
+
 export interface DownloadFinished {
   id: string;
   status: "done" | "failed" | "cancelled";
@@ -272,6 +281,12 @@ export const bridge = {
 
   onDownloadProgress: (callback: (progress: DownloadProgress) => void): Promise<UnlistenFn> =>
     listen<DownloadProgress>("download-progress", (event) => callback(event.payload)),
+
+  onDownloadStage: (callback: (stage: DownloadStageEvent) => void): Promise<UnlistenFn> =>
+    listen<DownloadStageEvent>("download-stage", (event) => callback(event.payload)),
+
+  onFormatsStage: (callback: (stage: StageUpdate) => void): Promise<UnlistenFn> =>
+    listen<StageUpdate>("formats-stage", (event) => callback(event.payload)),
 
   onDownloadFinished: (callback: (finished: DownloadFinished) => void): Promise<UnlistenFn> =>
     listen<DownloadFinished>("download-finished", (event) => callback(event.payload)),
