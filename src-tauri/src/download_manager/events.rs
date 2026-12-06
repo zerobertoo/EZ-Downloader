@@ -7,6 +7,18 @@ pub(super) struct DownloadProgress {
     pub percent: f64,
     pub speed: Option<String>,
     pub eta: Option<String>,
+    #[serde(rename = "downloadedBytes")]
+    pub downloaded_bytes: Option<u64>,
+    #[serde(rename = "totalBytes")]
+    pub total_bytes: Option<u64>,
+    pub fragments: Option<(u32, u32)>,
+}
+
+#[derive(Debug, Serialize, Clone)]
+pub(super) struct DownloadItemPosition {
+    pub id: String,
+    pub index: u32,
+    pub count: u32,
 }
 
 /// Etapa atual de um item, emitida no evento "download-stage". `key` é um

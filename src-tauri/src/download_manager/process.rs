@@ -1,5 +1,7 @@
 use super::args::{is_unrecognized_remote_components_error, without_remote_components};
-use super::events::{DebugCommand, DebugLine, DownloadProgress, DownloadStage};
+use super::events::{
+    DebugCommand, DebugLine, DownloadItemPosition, DownloadProgress, DownloadStage,
+};
 use super::stage::{is_template_line, Emission, ProgressRouter};
 use crate::format_parser::classify_ytdlp_error;
 use crate::process_runner::{spawn_process, ProcessHandle, ProcessOutput};
@@ -155,6 +157,9 @@ fn emit_for_item(app: &AppHandle, id: &str, emission: Emission) {
             percent,
             speed,
             eta,
+            downloaded_bytes,
+            total_bytes,
+            fragments,
         } => {
             let _ = app.emit(
                 "download-progress",
@@ -163,6 +168,19 @@ fn emit_for_item(app: &AppHandle, id: &str, emission: Emission) {
                     percent,
                     speed,
                     eta,
+                    downloaded_bytes,
+                    total_bytes,
+                    fragments,
+                },
+            );
+        }
+        Emission::Item { index, count } => {
+            let _ = app.emit(
+                "download-item",
+                DownloadItemPosition {
+                    id: id.to_string(),
+                    index,
+                    count,
                 },
             );
         }

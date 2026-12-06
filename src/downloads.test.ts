@@ -22,6 +22,7 @@ import {
   handleDebugCommand,
   handleDebugLine,
   handleDownloadFinished,
+  handleDownloadItem,
   handleDownloadStage,
   startOptimization,
   withoutSchedule,
@@ -167,7 +168,7 @@ describe("progresso e término", () => {
   beforeEach(() => syncQueue([queueItem({ status: "active" })]));
 
   it("limita o percentual a 0-100", () => {
-    updateDownloadProgress({ id: "a", percent: 140, speed: "1MB/s", eta: "00:10" });
+    updateDownloadProgress({ id: "a", percent: 140, speed: "1MB/s", eta: "00:10", downloadedBytes: null, totalBytes: null, fragments: null });
     const item = state.downloads.get("a")!;
     expect(item.percent).toBe(100);
     expect(item.speed).toBe("1MB/s");
@@ -176,8 +177,8 @@ describe("progresso e término", () => {
 
   it("ignora progresso de item que não está ativo ou não existe", () => {
     handleDownloadFinished({ id: "a", status: "cancelled", path: null, filePath: null, error: null });
-    updateDownloadProgress({ id: "a", percent: 50, speed: null, eta: null });
-    updateDownloadProgress({ id: "fantasma", percent: 50, speed: null, eta: null });
+    updateDownloadProgress({ id: "a", percent: 50, speed: null, eta: null, downloadedBytes: null, totalBytes: null, fragments: null });
+    updateDownloadProgress({ id: "fantasma", percent: 50, speed: null, eta: null, downloadedBytes: null, totalBytes: null, fragments: null });
     expect(state.downloads.get("a")!.percent).toBe(0);
   });
 
@@ -186,6 +187,17 @@ describe("progresso e término", () => {
     expect(state.downloads.get("a")!.stage).toMatchObject({ key: "merging", detail: null });
     handleDownloadFinished({ id: "a", status: "cancelled", path: null, filePath: null, error: null });
     expect(state.downloads.get("a")!.stage).toBeNull();
+  });
+
+  it("guarda o detalhe do download e o item da playlist, zerando o detalhe ao trocar de item", () => {
+    updateDownloadProgress({ id: "a", percent: 40, speed: null, eta: null, downloadedBytes: 400, totalBytes: 1000, fragments: [2, 5] });
+    const item = state.downloads.get("a")!;
+    expect(item.downloadedBytes).toBe(400);
+    expect(item.fragments).toEqual([2, 5]);
+    handleDownloadItem({ id: "a", index: 2, count: 5 });
+    expect(item.playlistItem).toEqual({ index: 2, count: 5 });
+    expect(item.percent).toBe(0);
+    expect(item.downloadedBytes).toBeNull();
   });
 
   it("ignora etapa de item que não existe ou não está ativo", () => {
