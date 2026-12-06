@@ -66,7 +66,6 @@ export function singleVideoUrlOf(url: string): string | null {
   }
 }
 
-/** Texto da dica sob a barra de comando, ou null quando não há o que dizer. */
 export function urlHintFor(value: string, mode: "basic" | "advanced"): string | null {
   const { urls } = parseUrlList(value);
   const isBatch = /\s/.test(value) && urls.length > 1;

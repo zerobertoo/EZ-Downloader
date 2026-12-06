@@ -1,7 +1,6 @@
 import { h } from "../components/dom";
 import { icon } from "../components/icons";
 
-/** Um lugar onde uma mensagem aparece: erro, dica ou nada. */
 export interface MessageSlot {
   error(message: string): void;
   hint(message: string): void;

@@ -364,8 +364,6 @@ function logLine(entry: { stream: "stdout" | "stderr"; text: string }): HTMLElem
   return h("div", { class: entry.stream === "stderr" ? "is-stderr" : "" }, entry.text);
 }
 
-/* ── Card ──────────────────────────────────────────────────── */
-
 function shortFormat(label: string): string {
   return label.length > 8 ? label.slice(0, 8) : label;
 }
@@ -463,8 +461,6 @@ function buildCard(item: DownloadItem, key: string): CardRefs {
 
   return { element, key, tape, bar, percent, meta, optimizeBar, optimizePercent, command: technical.command, log: technical.log };
 }
-
-/* ── Otimizar compatibilidade ──────────────────────────────── */
 
 function describeCodecs(report: MediaReport): string {
   return [report.videoCodec, report.audioCodec]

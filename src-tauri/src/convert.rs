@@ -121,7 +121,6 @@ pub struct MediaInfo {
     pub duration_secs: Option<f64>,
 }
 
-/// Extrai codecs e duração da saída (stderr) de `ffmpeg -i arquivo`.
 pub fn parse_media_info(stderr: &str) -> MediaInfo {
     let video_re = Regex::new(r"Stream #\d+:\d+[^\n]*?: Video:\s*([A-Za-z0-9_]+)").unwrap();
     let audio_re = Regex::new(r"Stream #\d+:\d+[^\n]*?: Audio:\s*([A-Za-z0-9_]+)").unwrap();
@@ -279,7 +278,6 @@ impl ConversionManager {
         }
     }
 
-    /// Diz se o arquivo precisa de conversão e qual encoder seria usado.
     /// O teste de GPU só roda quando há o que converter.
     pub fn analyze(&self, path: &str) -> Result<MediaReport, String> {
         let info = probe_media(&self.ffmpeg_bin, path)?;

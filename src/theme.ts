@@ -21,7 +21,6 @@ function findTheme(id: string | null): Theme | null {
   return THEMES.find((theme) => theme.id === id) ?? null;
 }
 
-/** Tema salvo pelo usuário, ou aleatório se ele nunca escolheu um. */
 export function resolveTheme(): Theme {
   return findTheme(safeStorageGet(STORAGE_KEY)) ?? THEMES[Math.floor(Math.random() * THEMES.length)];
 }

@@ -2,7 +2,6 @@
 
 #app { display: flex; flex-direction: column; height: 100%; background: var(--bg); }
 
-/* ── Barra superior ────────────────────────────────────────── */
 .topbar {
   position: relative;
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -22,7 +21,6 @@
 .brand:hover .brand__mark { transform: rotate(-8deg) scale(1.06); }
 .topbar__tools { display: flex; align-items: center; gap: 10px; }
 
-/* ── Palco ─────────────────────────────────────────────────── */
 .main { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; }
 .stage { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 780px; margin: 0 auto; padding: 36px 24px 64px; }
 .stage > * { flex-shrink: 0; }
@@ -36,7 +34,6 @@
 .hero h1 em { font-style: normal; color: var(--accent); }
 .hero p { margin-top: 12px; color: var(--text-2); font-size: 1rem; max-width: 52ch; }
 
-/* ── Barra de comando ──────────────────────────────────────── */
 .cmd {
   display: flex; align-items: center; gap: 8px;
   padding: 8px;
@@ -72,7 +69,6 @@
 .offer__text { flex-shrink: 0; font-size: 0.875rem; color: var(--text-2); }
 .offer__url { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-mono); font-size: 0.8125rem; color: var(--accent-bright); }
 
-/* ── Painéis ───────────────────────────────────────────────── */
 .panel { background: var(--surface-1); border: 1px solid var(--line); border-radius: var(--radius-xl); padding: 20px; box-shadow: var(--shadow-card); }
 .panel__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
 .panel__title { font-size: 1.0625rem; letter-spacing: -0.015em; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -114,7 +110,6 @@
 .adv__sep { color: var(--text-3); font-size: 0.875rem; }
 .config .input { height: 42px; font-size: 0.875rem; }
 
-/* ── Prateleira ────────────────────────────────────────────── */
 .shelf { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
 .shelf__head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .shelf__title { font-size: 1.125rem; letter-spacing: -0.02em; }
@@ -180,7 +175,6 @@
 .optimize__row .bar { flex: 1; }
 .optimize__pct { font-weight: 800; font-variant-numeric: tabular-nums; min-width: 4ch; text-align: right; }
 
-/* ── Histórico ─────────────────────────────────────────────── */
 .history__tools { display: flex; flex-direction: column; gap: 10px; padding-top: 4px; }
 .history__list { display: flex; flex-direction: column; gap: 8px; max-height: 420px; overflow-y: auto; }
 .hrow { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); animation: rise var(--dur-mid) var(--ease-out) both; }
@@ -194,7 +188,6 @@
 .history__empty { padding: 14px 0; text-align: center; color: var(--text-3); font-size: 0.875rem; }
 .history__foot { display: flex; }
 
-/* ── Ajustes ───────────────────────────────────────────────── */
 .settings { display: flex; flex-direction: column; gap: 6px; width: 340px; max-width: calc(100vw - 24px); padding: 18px; }
 .settings__section { display: flex; flex-direction: column; gap: 10px; padding-bottom: 14px; margin-bottom: 8px; border-bottom: 1px solid var(--line); }
 .settings__section:last-child { border-bottom: 0; margin-bottom: 0; padding-bottom: 0; }
@@ -208,7 +201,6 @@
 .swatch svg { position: absolute; inset: 0; margin: auto; color: var(--on-accent); opacity: 0; transform: scale(0.5); transition: opacity var(--dur-fast), transform var(--dur-mid) var(--ease-out); }
 .swatch[aria-checked="true"] svg { opacity: 1; transform: none; }
 
-/* ── Fita VHS ──────────────────────────────────────────────── */
 .tape { display: block; overflow: visible; }
 .tape__shell { fill: #0e0e12; stroke: #3b3b46; stroke-width: 1.5; }
 .tape__screw { fill: #2c2c35; }
@@ -242,7 +234,6 @@
 @keyframes pack-a { from { transform: scale(1); } to { transform: scale(0.62); } }
 @keyframes pack-b { from { transform: scale(0.62); } to { transform: scale(1); } }
 
-/* ── Responsivo ────────────────────────────────────────────── */
 @media (max-width: 680px) {
   .topbar { padding: 0 14px; }
   .stage { padding: 24px 14px 48px; }
@@ -265,7 +256,7 @@
   .btn--icon.btn--sm { width: 44px; }
 }
 
-/* ── Movimento reduzido: troca o movimento por mudança de estado, não só desliga ── */
+/* Troca o movimento por mudança de estado, não só desliga. */
 @keyframes blink-steps { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0.35; } }
 @media (prefers-reduced-motion: reduce) {
   .rise, .tapecard, .hrow, .optimize, .toast, .stamp.is-stamping, .field__error:not(:empty), .msg, .btn--primary.is-pulsing, .cmd__go.is-success { animation: none; }

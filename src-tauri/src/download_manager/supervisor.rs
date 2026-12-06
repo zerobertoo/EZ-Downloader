@@ -215,8 +215,6 @@ impl DownloadManager {
         self.finish(app, &item, status, path, file_path, error);
     }
 
-    /// Encerra um item: tira da fila, avisa o usuário, emite o evento, grava
-    /// no histórico e libera o slot pro próximo.
     pub(super) fn finish(
         &self,
         app: &AppHandle,

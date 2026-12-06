@@ -148,7 +148,6 @@ impl QueueState {
         started
     }
 
-    /// Próximo horário agendado (de itens `queued`) estritamente depois de `now`.
     pub fn next_schedule_after(&self, now: i64) -> Option<i64> {
         self.items
             .iter()

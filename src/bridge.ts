@@ -51,7 +51,6 @@ export interface DownloadFinished {
   error: string | null;
 }
 
-/** Análise de um arquivo baixado: codecs e se vale converter pra H.264/AAC. */
 export interface MediaReport {
   videoCodec: string | null;
   audioCodec: string | null;

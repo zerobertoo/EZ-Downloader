@@ -1,10 +1,10 @@
 'use strict';
 
-// Downloads yt-dlp and ffmpeg binaries into resources/bin/<platform>/, bundled
-// as Tauri resources (see src-tauri/src/paths.rs).
-// Usage: node scripts/download-yt-dlp.js [platform...]
-//   Platforms: linux, win32, darwin (defaults to current platform)
-// Example: node scripts/download-yt-dlp.js linux win32 darwin
+// Baixa os binários do yt-dlp, ffmpeg e QuickJS para resources/bin/<plataforma>/,
+// empacotados como resources do Tauri (ver src-tauri/src/paths.rs).
+// Uso: node scripts/download-yt-dlp.cjs [plataforma...]
+//   Plataformas: linux, win32, darwin (padrão: a atual)
+// Exemplo: node scripts/download-yt-dlp.cjs linux win32 darwin
 
 const https = require('https');
 const fs = require('fs');
@@ -24,7 +24,7 @@ const FFMPEG_ASSETS = {
 
 // QuickJS-ng: runtime JS que o yt-dlp usa pra gerar o PO Token do YouTube.
 // Sem ele o download de vídeos populares é cortado no meio com HTTP 403
-// (reproduzido — ver comentário em src-tauri/src/download_manager.rs).
+// (reproduzido — ver comentário em src-tauri/src/download_manager/args.rs).
 const QJS_ASSETS = {
   win32:  { filename: 'qjs.exe', asset: 'qjs-windows-x86_64.exe' },
   darwin: { filename: 'qjs',     asset: 'qjs-darwin-x86_64'      },
