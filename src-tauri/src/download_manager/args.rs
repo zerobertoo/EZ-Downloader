@@ -220,9 +220,39 @@ pub(super) fn without_remote_components(args: &[String]) -> Vec<String> {
     result
 }
 
+/// O yt-dlp trata o valor de `--ffmpeg-location` como caminho, não como nome a
+/// procurar no PATH: passar só "ffmpeg" (o que o modo dev usa) faz o
+/// pós-processamento falhar com "ffmpeg not found". Sem pasta, ele mesmo acha o
+/// binário no PATH.
+pub(super) fn ffmpeg_location_args(ffmpeg: &str) -> Vec<String> {
+    if ffmpeg.contains(['/', '\\']) {
+        vec!["--ffmpeg-location".to_string(), ffmpeg.to_string()]
+    } else {
+        Vec::new()
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn ffmpeg_location_is_passed_only_for_real_paths() {
+        assert_eq!(
+            ffmpeg_location_args(r"C:\app\bin\win32\ffmpeg.exe"),
+            vec!["--ffmpeg-location", r"C:\app\bin\win32\ffmpeg.exe"]
+        );
+        assert_eq!(
+            ffmpeg_location_args("/opt/app/bin/linux/ffmpeg"),
+            vec!["--ffmpeg-location", "/opt/app/bin/linux/ffmpeg"]
+        );
+    }
+
+    #[test]
+    fn ffmpeg_location_is_skipped_for_a_bare_command_name() {
+        assert!(ffmpeg_location_args("ffmpeg").is_empty());
+        assert!(ffmpeg_location_args("ffmpeg.exe").is_empty());
+    }
 
     #[test]
     fn media_url_accepts_http_and_https() {

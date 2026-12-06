@@ -22,8 +22,9 @@ mod stage;
 mod supervisor;
 
 use args::{
-    cookies_browser_args, limit_rate_args, push_ejs_args, quick_download_args, section_arg,
-    sponsorblock_args, subtitles_args, validate_extra_args, validate_media_url,
+    cookies_browser_args, ffmpeg_location_args, limit_rate_args, push_ejs_args,
+    quick_download_args, section_arg, sponsorblock_args, subtitles_args, validate_extra_args,
+    validate_media_url,
 };
 pub use events::FormatsResult;
 use process::path_file_for;
@@ -227,8 +228,7 @@ impl DownloadManager {
             args.extend(validate_extra_args(extra)?);
         }
         if let Some(ffmpeg) = &self.ffmpeg_bin {
-            args.push("--ffmpeg-location".to_string());
-            args.push(ffmpeg.clone());
+            args.extend(ffmpeg_location_args(ffmpeg));
         }
         args.push("--print-to-file".to_string());
         args.push("after_move:filepath".to_string());
