@@ -52,11 +52,17 @@ pub async fn get_formats(
 }
 
 #[tauri::command]
-pub async fn get_preview(url: String) -> Option<VideoPreview> {
-    tauri::async_runtime::spawn_blocking(move || crate::preview::fetch_preview(&url))
-        .await
-        .ok()
-        .flatten()
+pub async fn get_preview(
+    manager: State<'_, DownloadManager>,
+    url: String,
+) -> Result<Option<VideoPreview>, String> {
+    let proxy = manager.default_proxy();
+    Ok(tauri::async_runtime::spawn_blocking(move || {
+        crate::preview::fetch_preview(&url, proxy.as_deref())
+    })
+    .await
+    .ok()
+    .flatten())
 }
 
 #[allow(clippy::too_many_arguments)]

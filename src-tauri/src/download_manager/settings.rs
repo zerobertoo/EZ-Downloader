@@ -12,7 +12,7 @@ pub(super) fn proxy_args(proxy: Option<String>) -> Vec<String> {
 impl DownloadManager {
     /// Proxy padrão das configurações. Um valor inválido (arquivo editado à mão)
     /// é ignorado com aviso em vez de derrubar todos os downloads e buscas.
-    pub(super) fn default_proxy(&self) -> Option<String> {
+    pub fn default_proxy(&self) -> Option<String> {
         let proxy = self.settings.get().default_proxy?;
         match validate_proxy(&proxy) {
             Ok(valid) => Some(valid),

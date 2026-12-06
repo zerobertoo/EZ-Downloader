@@ -1,5 +1,7 @@
-use std::path::PathBuf;
+use crate::queue::DownloadOptions;
+use std::path::{Path, PathBuf};
 use std::sync::Mutex;
+use std::time::Duration;
 use uuid::Uuid;
 
 // Os links de mídia do YouTube expiram em algumas horas; 1 h deixa folga
@@ -22,10 +24,11 @@ pub(super) struct InfoCache {
 }
 
 impl InfoCache {
-    /// Apaga sobras de execuções anteriores: o manager é clonado e não tem um
-    /// ponto de saída confiável para limpar ao fechar.
+    /// Apaga sobras expiradas de execuções anteriores: o manager é clonado e
+    /// não tem um ponto de saída confiável para limpar ao fechar. Arquivos
+    /// recentes ficam porque outra janela do app aberta ainda pode usá-los.
     pub(super) fn new(dir: PathBuf) -> Self {
-        let _ = std::fs::remove_dir_all(&dir);
+        remove_expired_files(&dir);
         Self {
             dir,
             entries: Mutex::new(Vec::new()),
@@ -81,6 +84,35 @@ impl InfoCache {
             keep
         });
     }
+}
+
+fn remove_expired_files(dir: &Path) {
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return;
+    };
+    let max_age = Duration::from_secs(MAX_AGE_SECS as u64);
+    for entry in entries.flatten() {
+        let expired = entry
+            .metadata()
+            .and_then(|metadata| metadata.modified())
+            .ok()
+            .and_then(|modified| modified.elapsed().ok())
+            .is_none_or(|age| age >= max_age);
+        if expired {
+            let _ = std::fs::remove_file(entry.path());
+        }
+    }
+}
+
+/// Cookies podem vir do campo dedicado ou de "Argumentos extras", que aceita
+/// `--cookies-from-browser`.
+pub(super) fn uses_browser_cookies(options: &DownloadOptions) -> bool {
+    options.cookies_browser.is_some()
+        || options.extra_args.as_deref().is_some_and(|extra| {
+            extra
+                .split_whitespace()
+                .any(|token| token == "--cookies-from-browser")
+        })
 }
 
 /// O JSON da busca foi extraído sem a sessão do navegador: com cookies, os
@@ -202,11 +234,44 @@ mod tests {
     }
 
     #[test]
-    fn new_clears_leftovers_from_previous_runs() {
+    fn new_clears_only_expired_leftovers() {
         let (_cache, dir) = fresh_cache();
         std::fs::create_dir_all(&dir).unwrap();
-        std::fs::write(dir.join("old.info.json"), "{}").unwrap();
+        let old = dir.join("old.info.json");
+        let recent = dir.join("recent.info.json");
+        std::fs::write(&old, "{}").unwrap();
+        std::fs::write(&recent, "{}").unwrap();
+        let two_hours_ago = std::time::SystemTime::now() - std::time::Duration::from_secs(7200);
+        std::fs::File::options()
+            .write(true)
+            .open(&old)
+            .unwrap()
+            .set_modified(two_hours_ago)
+            .unwrap();
         let _reopened = InfoCache::new(dir.clone());
-        assert!(!dir.join("old.info.json").exists());
+        assert!(!old.exists());
+        assert!(
+            recent.exists(),
+            "outra instância aberta ainda usa este arquivo"
+        );
+    }
+
+    #[test]
+    fn cookies_in_extra_args_count_as_browser_cookies() {
+        let options = |cookies: Option<&str>, extra: Option<&str>| DownloadOptions {
+            cookies_browser: cookies.map(str::to_string),
+            extra_args: extra.map(str::to_string),
+            ..Default::default()
+        };
+        assert!(!uses_browser_cookies(&options(None, None)));
+        assert!(!uses_browser_cookies(&options(
+            None,
+            Some("--embed-thumbnail")
+        )));
+        assert!(uses_browser_cookies(&options(Some("firefox"), None)));
+        assert!(uses_browser_cookies(&options(
+            None,
+            Some("--write-subs --cookies-from-browser firefox")
+        )));
     }
 }

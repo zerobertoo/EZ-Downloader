@@ -245,7 +245,7 @@ impl DownloadManager {
                 info_cache::info_json_source(
                     &self.info_cache,
                     &url,
-                    options.cookies_browser.is_some(),
+                    info_cache::uses_browser_cookies(options),
                     proxy.as_deref(),
                     unix_now(),
                 )

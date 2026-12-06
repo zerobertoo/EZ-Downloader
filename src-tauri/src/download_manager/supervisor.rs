@@ -16,8 +16,26 @@ struct Attempt {
     cancelled: bool,
 }
 
-pub(super) fn should_retry_without_cached_info(used_cache: bool, stderr: &str) -> bool {
-    used_cache && stderr.contains("HTTP Error 403")
+/// O reaproveitamento nunca pode ser a causa de uma falha: links expirados,
+/// arquivo apagado ou JSON incompatível com um yt-dlp atualizado se resolvem
+/// com uma nova extração pela URL.
+pub(super) fn should_retry_without_cached_info(
+    used_cache: bool,
+    status: &str,
+    cancelled: bool,
+) -> bool {
+    used_cache && status == "failed" && !cancelled
+}
+
+pub(super) fn url_retry_args(
+    url_args: Vec<String>,
+    remote_components_removed: bool,
+) -> Vec<String> {
+    if remote_components_removed {
+        without_remote_components(&url_args)
+    } else {
+        url_args
+    }
 }
 
 impl DownloadManager {
@@ -127,6 +145,7 @@ impl DownloadManager {
         let mut attempt = self.collect_attempt(&id, join, &item.output_dir);
         let mut was_cancelled = attempt.cancelled;
         let mut args = args;
+        let mut remote_components_removed = false;
 
         // Binário de yt-dlp desatualizado (auto-update falhou) não conhece
         // --remote-components ainda: reexecuta sem a flag em vez de deixar
@@ -141,25 +160,25 @@ impl DownloadManager {
                 "Download {id}: binário de yt-dlp não suporta --remote-components, tentando sem EJS"
             );
             args = without_remote_components(&args);
+            remote_components_removed = true;
             if let Some(retry) = self.retry_attempt(app, &ytdlp_bin, &args, &item) {
                 was_cancelled = was_cancelled || retry.cancelled;
                 attempt = retry;
             }
         }
 
-        // Os links de mídia do JSON reaproveitado podem ter expirado ou não
-        // valer para este IP: uma nova extração pela URL resolve.
-        if attempt.status == "failed"
-            && !was_cancelled
-            && should_retry_without_cached_info(
-                uses_cached_info,
-                attempt.stderr.as_deref().unwrap_or_default(),
-            )
-        {
-            log::info!("Download {id}: cached info JSON got 403, retrying from URL");
+        // Pausa também mata o processo e sai como "failed": não é motivo de retry.
+        let was_paused_now = self.paused.lock().unwrap().contains(&id);
+        if should_retry_without_cached_info(
+            uses_cached_info,
+            attempt.status,
+            was_cancelled || was_paused_now,
+        ) {
+            log::info!("Download {id}: failed with cached info JSON, retrying from URL");
             self.info_cache.invalidate(&item.url);
             match self.build_download_args(&item, false) {
                 Ok((url_args, _)) => {
+                    let url_args = url_retry_args(url_args, remote_components_removed);
                     if let Some(retry) = self.retry_attempt(app, &ytdlp_bin, &url_args, &item) {
                         was_cancelled = was_cancelled || retry.cancelled;
                         attempt = retry;
@@ -271,13 +290,30 @@ mod tests {
     use super::*;
 
     #[test]
-    fn retries_only_when_cache_was_used_and_got_403() {
-        let forbidden = "ERROR: [youtube] abc: HTTP Error 403: Forbidden";
-        assert!(should_retry_without_cached_info(true, forbidden));
-        assert!(!should_retry_without_cached_info(false, forbidden));
-        assert!(!should_retry_without_cached_info(
-            true,
-            "ERROR: Video unavailable"
-        ));
+    fn any_failure_with_cached_info_retries_from_url() {
+        assert!(should_retry_without_cached_info(true, "failed", false));
+        assert!(!should_retry_without_cached_info(false, "failed", false));
+        assert!(!should_retry_without_cached_info(true, "failed", true));
+        assert!(!should_retry_without_cached_info(true, "done", false));
+    }
+
+    #[test]
+    fn url_retry_keeps_remote_components_removed() {
+        let url_args = vec![
+            "-f".to_string(),
+            "best".to_string(),
+            "--remote-components".to_string(),
+            "ejs:github".to_string(),
+            "https://y/v".to_string(),
+        ];
+        assert_eq!(
+            url_retry_args(url_args.clone(), true),
+            vec![
+                "-f".to_string(),
+                "best".to_string(),
+                "https://y/v".to_string()
+            ]
+        );
+        assert_eq!(url_retry_args(url_args.clone(), false), url_args);
     }
 }

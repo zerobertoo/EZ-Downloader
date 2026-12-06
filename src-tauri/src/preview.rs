@@ -50,14 +50,31 @@ pub fn parse_oembed(body: &str) -> Option<VideoPreview> {
     })
 }
 
+/// Com proxy configurado, a prévia nunca sai direto: quem usa proxy por
+/// privacidade não pode ter o IP real exposto ao site.
+fn preview_agent(proxy: Option<&str>) -> Option<ureq::Agent> {
+    let proxy = match proxy {
+        Some(raw) => Some(
+            ureq::Proxy::new(raw)
+                .inspect_err(|error| log::debug!("Preview skipped, unusable proxy: {error}"))
+                .ok()?,
+        ),
+        None => None,
+    };
+    Some(
+        ureq::Agent::config_builder()
+            .timeout_global(Some(PREVIEW_TIMEOUT))
+            .proxy(proxy)
+            .build()
+            .into(),
+    )
+}
+
 /// Título, autor e miniatura em ~0,5 s, para mostrar enquanto o yt-dlp
 /// extrai os formatos. Qualquer falha vira `None`: a prévia é opcional.
-pub fn fetch_preview(url: &str) -> Option<VideoPreview> {
+pub fn fetch_preview(url: &str, proxy: Option<&str>) -> Option<VideoPreview> {
     let endpoint = oembed_endpoint_for(url.trim())?;
-    let agent: ureq::Agent = ureq::Agent::config_builder()
-        .timeout_global(Some(PREVIEW_TIMEOUT))
-        .build()
-        .into();
+    let agent = preview_agent(proxy)?;
     let body = agent
         .get(&endpoint)
         .call()
@@ -104,6 +121,21 @@ mod tests {
                 thumbnail: Some("https://i.ytimg.com/vi/x/hqdefault.jpg".to_string()),
             })
         );
+    }
+
+    #[test]
+    fn preview_agent_routes_through_configured_proxy() {
+        let direct = preview_agent(None).unwrap();
+        assert!(direct.config().proxy().is_none());
+        let proxied = preview_agent(Some("socks5://127.0.0.1:1080")).unwrap();
+        let proxy = proxied.config().proxy().unwrap();
+        assert_eq!(proxy.host(), "127.0.0.1");
+        assert_eq!(proxy.port(), 1080);
+    }
+
+    #[test]
+    fn preview_agent_refuses_unusable_proxy_instead_of_going_direct() {
+        assert!(preview_agent(Some("não é proxy")).is_none());
     }
 
     #[test]
