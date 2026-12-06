@@ -18,6 +18,7 @@ import { progressBar, type ProgressBarControl } from "./components/progress";
 import { createTape, type TapeControl } from "./components/tape";
 import { toast } from "./components/toast";
 import { prefs } from "./prefs";
+import { countdownLabel, queueSummary } from "./queue-summary";
 import { formatElapsed, itemLabel, progressDetail, stageLabel } from "./stages";
 import type { DownloadItemPosition, DownloadStageEvent } from "./bridge";
 import { UI_STRINGS, state, type ConversionState, type DownloadItem } from "./state";
@@ -169,7 +170,7 @@ function queuedStatusLabel(item: DownloadItem): string {
   const scheduledAt = item.options.scheduledAt;
   if (!scheduledAt || scheduledAt * 1000 <= Date.now()) return UI_STRINGS.statusQueued;
   const when = new Date(scheduledAt * 1000).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
-  return `${UI_STRINGS.statusScheduled} ${when}`;
+  return `${UI_STRINGS.statusScheduled} ${when} · ${countdownLabel(scheduledAt * 1000, Date.now())}`;
 }
 
 
@@ -233,10 +234,13 @@ export function renderDownloads() {
   }
 
   const total = state.downloads.size;
-  const running = [...state.downloads.values()].filter((item) => item.phase === "active").length;
   refs.shelfEmpty.classList.toggle("is-hidden", total > 0);
   refs.shelfList.classList.toggle("is-hidden", total === 0);
-  refs.shelfCount.textContent = total === 0 ? "" : running > 0 ? `${running} baixando · ${total} no total` : `${total} ${total === 1 ? "item" : "itens"}`;
+  paintQueueSummary();
+}
+
+function paintQueueSummary() {
+  refs.shelfCount.textContent = queueSummary([...state.downloads.values()]);
 }
 
 export function initDownloadsUI() {
@@ -246,7 +250,9 @@ export function initDownloadsUI() {
 
 function repaintRunningStages() {
   for (const item of state.downloads.values()) {
-    if (item.phase !== "active" || !item.stage || item.stage.key === "downloading") continue;
+    const isScheduledWait = item.phase === "queued" && Boolean(item.options.scheduledAt);
+    const isStageTimer = item.phase === "active" && item.stage !== null && item.stage.key !== "downloading";
+    if (!isScheduledWait && !isStageTimer) continue;
     const card = cards.get(item.id);
     if (card) paintMeta(card.meta, item);
   }
@@ -333,6 +339,7 @@ export function updateDownloadProgress(progress: DownloadProgress) {
   card.bar?.set(item.percent);
   if (card.percent) card.percent.textContent = `${Math.round(item.percent)}%`;
   paintMeta(card.meta, item);
+  paintQueueSummary();
 }
 
 export function handleDownloadStage(stage: DownloadStageEvent) {
