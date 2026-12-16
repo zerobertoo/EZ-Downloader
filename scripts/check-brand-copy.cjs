@@ -1,18 +1,42 @@
 const fs = require("node:fs");
 
 // mantida em sincronia com a seção "Expressões banidas" de BRAND.md
-const BANNED_PHRASES = ["moderna", "bonita", "sem complicações", "sem complicação", "3 passos"];
+const BANNED_PHRASES = [
+  "moderna",
+  "moderno",
+  "bonita",
+  "bonito",
+  "sem complicações",
+  "sem complicação",
+  "3 passos",
+];
+
+// escritas alternativas que contam como a mesma expressão banida
+const ALIASES = { "3 passos": ["três passos"] };
+
+function normalize(text) {
+  return text
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase();
+}
 
 /**
- * Procura expressões banidas pelo guia de marca, ignorando maiúsculas.
+ * Procura expressões banidas pelo guia de marca, ignorando maiúsculas e acentos.
  * @param {string} text
  * @returns {string[]} expressões encontradas, na ordem em que aparecem no texto
  */
 function findBannedPhrases(text) {
-  const lowered = text.toLowerCase();
-  return BANNED_PHRASES.filter((phrase) => lowered.includes(phrase)).sort(
-    (a, b) => lowered.indexOf(a) - lowered.indexOf(b),
-  );
+  const normalized = normalize(text);
+  const positions = BANNED_PHRASES.map((phrase) => {
+    const spellings = [phrase, ...(ALIASES[phrase] ?? [])].map(normalize);
+    const found = spellings.map((s) => normalized.indexOf(s)).filter((i) => i !== -1);
+    return { phrase, index: found.length ? Math.min(...found) : -1 };
+  });
+  return positions
+    .filter(({ index }) => index !== -1)
+    .sort((a, b) => a.index - b.index)
+    .map(({ phrase }) => phrase);
 }
 
 function main(filePaths) {

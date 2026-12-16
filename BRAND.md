@@ -37,21 +37,24 @@ Não invente número de downloads, depoimento, avaliação ou métrica.
 
 ## Expressões banidas
 
-Verificadas automaticamente por `npm run check:brand-copy` no README e no site:
+Verificadas automaticamente por `npm run check:brand-copy` no README, no site e no banner, sem diferenciar maiúsculas nem acentos:
 
-- moderna
+- moderna / moderno
+- bonita / bonito
 - bonita
 - sem complicação / sem complicações
 - 3 passos
 
 ## Cores e fonte
 
-Valores exatos do `DESIGN.md`:
+Valores de `src/styles/tokens.css`, que é a fonte da verdade (o `DESIGN.md` ainda lista superfícies mais quentes que as do app):
 
 | Papel | Cor |
 | :--- | :--- |
 | Carcaça (fundo) | `#0b0b0e` |
-| Creme (lombada, texto) | `#f4efe3` |
+| Superfície e borda | base `#14141a` e `#2e2e38`, misturadas com 4% e 10% da cor do tema |
+| Texto | `#f1ede4` (secundário `#bab6ab`) |
+| Creme (lombada da fita) | `#f4efe3` |
 | Adesivo azul | `#2b5cf0` |
 | Brasa (única cor de ação) | `#f97316` |
 
@@ -59,4 +62,6 @@ Fonte: Archivo (pesos 700 e 800 em títulos). Os cinco temas do app (Brasa, Azul
 
 ## Ícone
 
-Fita VHS de frente, adesivo azul, seta de download Brasa entrando pelo topo. Duas versões: a completa (a partir de 48 px) e a simplificada (16, 24 e 32 px), com menos detalhe e traço mais grosso. Os arquivos-fonte ficam em `src-tauri/icons/source/`.
+Fita VHS de frente, adesivo azul, seta de download Brasa entrando pelo topo. Duas versões: a completa e a simplificada, com menos detalhe e traço mais grosso. Só o `icon.ico` do Windows usa a simplificada (16, 24 e 32 px) e a completa de 48 px para cima; os PNGs e o `.icns` usam a completa. Os arquivos-fonte ficam em `src-tauri/icons/source/`.
+
+Para regenerar: rode `npx tauri icon` com cada SVG em pastas temporárias, copie `32x32.png`, `128x128.png`, `128x128@2x.png`, `icon.icns` e `icon.png` da pasta do ícone completo e monte o `icon.ico` com `python -I -X utf8 scripts/build-icon-ico.py` (precisa do Pillow). O banner sai de `scripts/render-banner.ps1`, que precisa do Edge.

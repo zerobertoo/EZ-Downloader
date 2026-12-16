@@ -23,8 +23,8 @@
   /* Derivados do accent do tema, como no app: qualquer cor nova herda a
      mesma linguagem visual sem precisar de um bloco por tema. */
   --bg-glow: color-mix(in srgb, var(--accent) 10%, #0b0b0e);
-  --surface: color-mix(in srgb, var(--accent) 4%, #1d181a);
-  --border: color-mix(in srgb, var(--accent) 10%, #31292c);
+  --surface: color-mix(in srgb, var(--accent) 4%, #14141a);
+  --border: color-mix(in srgb, var(--accent) 10%, #2e2e38);
   --ink: #f1ede4;
   --ink-dim: #bab6ab;
   --on-accent: #140d08;
