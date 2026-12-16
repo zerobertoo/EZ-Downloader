@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Banner EZ Downloader</title>
+    <style>
+      @font-face {
+        font-family: "Archivo EZ";
+        src: url("../../src/assets/fonts/archivo-latin-wdth-normal.woff2") format("woff2");
+        font-weight: 100 900;
+        font-stretch: 62% 125%;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+
+      body {
+        width: 1280px;
+        height: 640px;
+        overflow: hidden;
+        background: #0b0b0e;
+        color: #f1ede4;
+        font-family: "Archivo EZ", "Segoe UI", system-ui, sans-serif;
+        display: flex;
+        align-items: center;
+        gap: 48px;
+        padding: 0 72px;
+      }
+
+      .icon {
+        width: 340px;
+        height: 340px;
+        flex: none;
+      }
+
+      .text {
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+      }
+
+      .name {
+        font-size: 92px;
+        white-space: nowrap;
+        font-weight: 800;
+        font-variation-settings: "wdth" 108;
+        letter-spacing: -0.04em;
+        line-height: 1;
+        color: #f4efe3;
+      }
+
+      .tagline {
+        font-size: 44px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1.1;
+        color: #f97316;
+      }
+
+      .sub {
+        font-size: 25px;
+        line-height: 1.45;
+        color: #bab6ab;
+        max-width: 700px;
+      }
+
+      .sticker {
+        align-self: flex-start;
+        margin-top: 8px;
+        padding: 10px 18px;
+        border-radius: 8px;
+        background: #2b5cf0;
+        color: #f4efe3;
+        font-size: 21px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+      }
+    </style>
+  </head>
+  <body>
+    <img class="icon" src="../../src-tauri/icons/source/icon.svg" alt="" />
+    <div class="text">
+      <div class="name">EZ Downloader</div>
+      <div class="tagline">Cole o link. A fita sai pronta.</div>
+      <p class="sub">
+        YouTube, TikTok, Instagram e mais de 1000 sites. Sem anúncio, sem cadastro, sem instalar
+        mais nada.
+      </p>
+      <div class="sticker">Código aberto · Windows · macOS · Linux</div>
+    </div>
+  </body>
+</html>
