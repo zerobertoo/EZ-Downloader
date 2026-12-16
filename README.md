@@ -22,6 +22,22 @@ Funciona com **YouTube, TikTok, Instagram, Twitter/X, Twitch, Facebook** e mais 
 
 ---
 
+## 🖼️ Telas
+
+**Modo Básico**: cole o link, escolha MP4 ou MP3 e baixe. Cada download vira uma fita na prateleira.
+
+![Modo Básico com a prateleira de downloads](screenshots/basic-mode.png)
+
+**Modo Avançado**: busca o vídeo, mostra a prévia e deixa escolher formato, corte, legendas, proxy e mais.
+
+![Modo Avançado com prévia e seletor de formato](screenshots/advanced-mode.png)
+
+**Ajustes**: cinco temas de cor, download ao colar, login pelo navegador e limite de downloads simultâneos.
+
+![Painel de ajustes](screenshots/settings.png)
+
+---
+
 ## 📥 Instalação
 
 Acesse a página de [Releases](https://github.com/zerobertoo/EZ-Downloader/releases/latest) e baixe o instalador para o seu sistema:
