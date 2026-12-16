@@ -1,26 +1,22 @@
 import { faviconHref } from "./favicon.js";
-
-const THEMES = [
-  { id: "ember", label: "Ember", accent: "#f97316", accentBright: "#fb923c" },
-  { id: "azure", label: "Azure", accent: "#38bdf8", accentBright: "#7dd3fc" },
-  { id: "verdant", label: "Verdant", accent: "#34d399", accentBright: "#6ee7b7" },
-  { id: "violet", label: "Violet", accent: "#a78bfa", accentBright: "#c4b5fd" },
-  { id: "rose", label: "Rose", accent: "#fb7185", accentBright: "#fda4af" },
-];
+import { THEMES, findTheme, resolveInitialTheme } from "./theme-choice.js";
 
 const STORAGE_KEY = "ez-theme";
 
-function findTheme(id) {
-  return THEMES.find((t) => t.id === id) ?? null;
+function readSavedThemeId() {
+  try {
+    return localStorage.getItem(STORAGE_KEY);
+  } catch {
+    return null;
+  }
 }
 
-function pickRandomTheme() {
-  return THEMES[Math.floor(Math.random() * THEMES.length)];
-}
-
-function resolveTheme() {
-  const saved = findTheme(localStorage.getItem(STORAGE_KEY));
-  return saved ?? pickRandomTheme();
+function saveThemeId(id) {
+  try {
+    localStorage.setItem(STORAGE_KEY, id);
+  } catch {
+    // armazenamento indisponível: o tema só não é lembrado na próxima visita
+  }
 }
 
 function updateFavicon(theme) {
@@ -58,7 +54,7 @@ function clearPendingCircle() {
 function setTheme(id, swatch) {
   const theme = findTheme(id);
   if (!theme || theme.id === currentThemeId()) return;
-  localStorage.setItem(STORAGE_KEY, id);
+  saveThemeId(id);
 
   const swap = () => {
     applyTheme(theme);
@@ -92,7 +88,7 @@ function setTheme(id, swatch) {
   circle.style.top = `${y}px`;
   // Tom fechado do accent (40% sobre preto): forte o bastante pra leitura da
   // onda, escuro o bastante pro texto por cima continuar com contraste AA.
-  circle.style.background = `color-mix(in srgb, ${theme.accent} 40%, #000)`;
+  circle.style.background = `color-mix(in srgb, ${theme.accent} 40%, #0b0b0e)`;
   circle.style.setProperty("--scale", (maxDistance * 2) / CIRCLE_SIZE);
   document.body.appendChild(circle);
   activeCircle = circle;
@@ -132,9 +128,19 @@ function renderSwatches() {
   toggle.className = "theme-toggle";
   toggle.setAttribute("aria-expanded", "false");
   toggle.setAttribute("aria-label", "Escolher tema de cor");
-  toggle.addEventListener("click", () => {
-    const open = wrap.classList.toggle("is-open");
+  const setOpen = (open) => {
+    wrap.classList.toggle("is-open", open);
     toggle.setAttribute("aria-expanded", String(open));
+  };
+  toggle.addEventListener("click", () => setOpen(!wrap.classList.contains("is-open")));
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && wrap.classList.contains("is-open")) {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+  document.addEventListener("click", (event) => {
+    if (!wrap.contains(event.target)) setOpen(false);
   });
   wrap.appendChild(toggle);
 
@@ -150,7 +156,6 @@ function renderSwatches() {
     swatch.style.background = `linear-gradient(135deg, ${theme.accent}, ${theme.accentBright})`;
     swatch.setAttribute("aria-pressed", String(theme.id === active));
     swatch.setAttribute("aria-label", theme.label);
-    swatch.title = theme.label;
     swatch.addEventListener("click", () => setTheme(theme.id, swatch));
     list.appendChild(swatch);
   }
@@ -165,5 +170,5 @@ function updateActiveSwatch() {
   }
 }
 
-applyTheme(resolveTheme());
+applyTheme(resolveInitialTheme(readSavedThemeId()));
 renderSwatches();

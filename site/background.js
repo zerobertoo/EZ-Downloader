@@ -178,7 +178,9 @@ function initBackground() {
     // em telas grandes.
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     w = window.innerWidth;
-    h = window.innerHeight;
+    // clientHeight acompanha o 100lvh do CSS: no celular a barra do navegador
+    // esconde e o canvas cresce, e a malha precisa cobrir essa altura maior.
+    h = canvas.clientHeight || window.innerHeight;
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);

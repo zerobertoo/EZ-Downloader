@@ -32,13 +32,13 @@
   <body>
     <canvas id="bgCanvas" class="bg-canvas" aria-hidden="true"></canvas>
 
-    <div id="themePicker" class="theme-picker" role="group" aria-label="Temas de cor"></div>
-
     <main class="hero">
-      <div class="hero-glow" aria-hidden="true"></div>
-
       <div class="brand">
-        <img class="brand-icon" src="icon.svg" width="34" height="34" alt="" />
+        <svg class="brand-icon" width="34" height="34" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <rect x="3" y="9" width="58" height="46" rx="8" fill="#0e0e12" stroke="#3b3b46" stroke-width="2.5" />
+          <rect x="9" y="14" width="46" height="9" rx="2" fill="#f4efe3" />
+          <path d="M32 27v18m0 0-7-7m7 7 7-7" stroke="var(--accent)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
         <span class="brand-name">EZ Downloader</span>
       </div>
 
@@ -51,58 +51,92 @@
         mais nada.
       </p>
 
-      <section class="action-card">
+      <div class="tape-stage" aria-hidden="true">
+        <svg class="tape" viewBox="0 0 120 76" focusable="false">
+          <rect class="tape__shell" x="1" y="1" width="118" height="74" rx="8" />
+          <rect class="tape__screw" x="5" y="5" width="3" height="3" rx="1.5" />
+          <rect class="tape__screw" x="112" y="5" width="3" height="3" rx="1.5" />
+          <rect class="tape__label" x="9" y="8" width="102" height="24" rx="3" />
+          <rect class="tape__label-band" x="9" y="8" width="102" height="7" rx="3" />
+          <rect class="tape__label-band" x="9" y="12" width="102" height="3" />
+          <text class="tape__format" x="14" y="27" font-size="9" font-weight="800">MP4</text>
+          <rect class="tape__rule" x="46" y="22" width="58" height="1.2" rx="0.6" />
+          <rect class="tape__rule" x="46" y="26.5" width="42" height="1.2" rx="0.6" />
+          <rect class="tape__window" x="21" y="38" width="78" height="31" rx="15.5" />
+          <circle class="tape__pack" cx="42" cy="53" r="12.2" />
+          <circle class="tape__pack" cx="78" cy="53" r="10.4" />
+          <path class="tape__strand" d="M43 67.4 L77 67.4" />
+          <g class="tape__hub">
+            <circle class="tape__hub-ring" cx="42" cy="53" r="7.4" />
+            <g class="tape__spokes">
+              <rect x="41.1" y="47" width="1.8" height="12" rx="0.9" />
+              <rect x="41.1" y="47" width="1.8" height="12" rx="0.9" transform="rotate(60 42 53)" />
+              <rect x="41.1" y="47" width="1.8" height="12" rx="0.9" transform="rotate(120 42 53)" />
+            </g>
+            <circle class="tape__hub-core" cx="42" cy="53" r="2.1" />
+          </g>
+          <g class="tape__hub">
+            <circle class="tape__hub-ring" cx="78" cy="53" r="7.4" />
+            <g class="tape__spokes">
+              <rect x="77.1" y="47" width="1.8" height="12" rx="0.9" />
+              <rect x="77.1" y="47" width="1.8" height="12" rx="0.9" transform="rotate(60 78 53)" />
+              <rect x="77.1" y="47" width="1.8" height="12" rx="0.9" transform="rotate(120 78 53)" />
+            </g>
+            <circle class="tape__hub-core" cx="78" cy="53" r="2.1" />
+          </g>
+        </svg>
+        <span class="stamp">PRONTO</span>
+      </div>
+
+      <section class="action-card" aria-labelledby="actionTitle">
+        <h2 id="actionTitle" class="action-title">Como funciona</h2>
         <ol class="steps">
-          <li class="step">
-            <span class="step-badge">1</span>
-            <svg class="step-icon" width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M9 15 15 9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-              <path d="M11 6.5 13 4.5a3.5 3.5 0 0 1 5 5l-2 2M13 17.5l-2 2a3.5 3.5 0 0 1-5-5l2-2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-            <span class="step-label">Copie o link do vídeo</span>
-          </li>
-
-          <li class="step-connector" aria-hidden="true"><span class="step-dot"></span></li>
-
-          <li class="step">
-            <span class="step-badge">2</span>
-            <svg class="step-icon" width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <rect x="7" y="3" width="10" height="4" rx="1.2" stroke="currentColor" stroke-width="2"/>
-              <path d="M7 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-            </svg>
-            <span class="step-label">Cole no EZ Downloader</span>
-          </li>
-
-          <li class="step-connector" aria-hidden="true"><span class="step-dot"></span></li>
-
-          <li class="step">
-            <span class="step-badge">3</span>
-            <svg class="step-icon" width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M12 3v13m0 0-5-5m5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M4 20h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-            </svg>
-            <span class="step-label">Escolha MP3 ou MP4 e baixe</span>
-          </li>
+          <li>Copie o link do vídeo</li>
+          <li>Cole no EZ Downloader</li>
+          <li>Escolha MP4 ou MP3 e baixe</li>
         </ol>
 
-        <a id="downloadBtn" class="download-btn is-loading" href="#">
+        <a id="downloadBtn" class="download-btn is-loading" href="#" aria-disabled="true" tabindex="-1">
           <svg class="download-btn-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M12 3v13m0 0-5-5m5 5 5-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
             <path d="M4 20h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
           </svg>
-          <span id="downloadBtnLabel" aria-live="polite">Preparando seu download...</span>
+          <span id="downloadBtnLabel" aria-live="polite">Procurando a versão do seu sistema…</span>
         </a>
 
         <p id="downloadHint" class="download-hint" aria-live="polite"></p>
 
-        <p id="detectNote" class="detect-note" hidden>
-          Não identificamos seu sistema automaticamente. Escolha o seu abaixo:
-        </p>
+        <details id="windowsHelp" class="windows-help" hidden>
+          <summary>O Windows avisou?</summary>
+          <p>
+            O app não tem certificado de assinatura de código (custa caro e é um projeto pessoal e
+            gratuito), por isso o aviso aparece. Para baixar mesmo assim:
+          </p>
+          <ul>
+            <li>No aviso do Chrome, clique em “Mostrar mais” e depois em “Manter mesmo assim”.</li>
+            <li>No SmartScreen, clique em “Mais informações” e depois em “Executar assim mesmo”.</li>
+          </ul>
+        </details>
 
-        <button type="button" id="osToggle" class="os-toggle" hidden>Não é o seu sistema?</button>
+        <p id="detectNote" class="detect-note" hidden></p>
+
+        <button type="button" id="osToggle" class="os-toggle" aria-expanded="false" aria-controls="osSwitcher" hidden>Não é o seu sistema?</button>
 
         <div id="osSwitcher" class="os-switcher" hidden role="group" aria-label="Escolher sistema operacional"></div>
+
+        <button type="button" id="copyLinkBtn" class="copy-link" hidden>Copiar o endereço deste site</button>
       </section>
+
+      <figure class="app-shot">
+        <img
+          src="app-basic-mode.png"
+          width="1100"
+          height="1000"
+          loading="lazy"
+          alt="Modo Básico do EZ Downloader: campo para colar o link, botões MP4 e MP3 e a prateleira com as fitas dos downloads em andamento e concluídos."
+        />
+        <figcaption>Cole o link, escolha MP4 ou MP3 e baixe. Cada download vira uma fita na prateleira.</figcaption>
+      </figure>
 
       <footer class="footer">
         <a href="https://github.com/zerobertoo/EZ-Downloader" target="_blank" rel="noopener">Código-fonte</a>
@@ -112,6 +146,8 @@
         <a href="https://github.com/zerobertoo/EZ-Downloader/blob/main/LICENSE" target="_blank" rel="noopener">Licença</a>
       </footer>
     </main>
+
+    <div id="themePicker" class="theme-picker" role="group" aria-label="Temas de cor"></div>
 
     <script type="module" src="background.js"></script>
     <script type="module" src="theme.js"></script>

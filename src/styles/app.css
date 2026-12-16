@@ -213,7 +213,7 @@
 .tape__strand { stroke: #5a4636; stroke-width: 1.4; fill: none; stroke-dasharray: 4 2.5; }
 .tape__hub-ring { fill: var(--paper); }
 .tape__hole { fill: #050507; }
-.tape__spokes { fill: var(--paper); transform-box: fill-box; transform-origin: center; }
+.tape__spokes { fill: #5a4636; transform-box: fill-box; transform-origin: center; }
 .tape__hub-core { fill: var(--paper); }
 .tape__loose { fill: none; stroke: #5a4636; stroke-width: 1.8; stroke-linecap: round; opacity: 0; }
 .tape[data-state="failed"] .tape__loose { opacity: 1; }
