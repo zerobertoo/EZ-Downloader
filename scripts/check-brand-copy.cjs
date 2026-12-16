@@ -1,6 +1,6 @@
 const fs = require("node:fs");
 
-// mantida em sincronia com a seção "Expressões banidas" de docs/MARCA.md
+// mantida em sincronia com a seção "Expressões banidas" de BRAND.md
 const BANNED_PHRASES = ["moderna", "bonita", "sem complicações", "sem complicação", "3 passos"];
 
 /**
@@ -20,7 +20,7 @@ function main(filePaths) {
   for (const filePath of filePaths) {
     const text = fs.readFileSync(filePath, "utf8");
     for (const phrase of findBannedPhrases(text)) {
-      console.error(`${filePath}: expressão banida "${phrase}" (ver docs/MARCA.md)`);
+      console.error(`${filePath}: expressão banida "${phrase}" (ver BRAND.md)`);
       hasViolation = true;
     }
   }
