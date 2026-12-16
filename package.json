@@ -21,6 +21,7 @@
     "test:site": "node --test site/asset-picker.test.mjs site/background.test.mjs site/seo.test.mjs site/favicon.test.mjs",
     "test:scripts": "node --test scripts/check-tauri-versions.test.cjs scripts/check-brand-copy.test.cjs",
     "check:tauri-versions": "node scripts/check-tauri-versions.cjs",
+    "check:brand-copy": "node scripts/check-brand-copy.cjs README.md site/index.html",
     "tauri": "tauri"
   },
   "dependencies": {
