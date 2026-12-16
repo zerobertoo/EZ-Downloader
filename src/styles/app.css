@@ -210,7 +210,9 @@
 .tape__rule { fill: #b9b19c; }
 .tape__window { fill: #050507; stroke: #2e2e38; stroke-width: 1; }
 .tape__pack { fill: #5a4636; stroke: #382b21; stroke-width: 0.6; transition: r var(--dur-slow) var(--ease-out); transform-box: fill-box; transform-origin: center; }
-.tape__run { stroke: #5a4636; stroke-width: 2; fill: none; }
+.tape__run { stroke: #5a4636; stroke-width: 2; fill: none; stroke-linejoin: round; }
+.tape__guide { fill: #b9b19c; stroke: #3b3b46; stroke-width: 0.6; }
+.tape__roller { fill: #17130f; stroke: #3b3b46; stroke-width: 0.6; }
 .tape__strand { stroke: #8f7456; stroke-width: 2; fill: none; stroke-dasharray: 1.2 3.8; }
 .tape__hub-ring { fill: var(--paper); }
 .tape__hole { fill: #050507; }
