@@ -1,3 +1,5 @@
+import { faviconHref } from "./favicon.js";
+
 const THEMES = [
   { id: "ember", label: "Ember", accent: "#f97316", accentBright: "#fb923c" },
   { id: "azure", label: "Azure", accent: "#38bdf8", accentBright: "#7dd3fc" },
@@ -21,18 +23,9 @@ function resolveTheme() {
   return saved ?? pickRandomTheme();
 }
 
-function faviconHref(theme) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18">
-    <rect width="18" height="18" rx="4" fill="${theme.accent}"/>
-    <path d="M9 3.5v8M9 11.5 6 8.5M9 11.5l3-3" stroke="#100c08" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M4.5 14.5h9" stroke="#100c08" stroke-width="1.7" stroke-linecap="round"/>
-  </svg>`;
-  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
-}
-
 function updateFavicon(theme) {
   const link = document.getElementById("favicon");
-  if (link) link.href = faviconHref(theme);
+  if (link) link.href = faviconHref(theme.accent);
 }
 
 function applyTheme(theme) {
