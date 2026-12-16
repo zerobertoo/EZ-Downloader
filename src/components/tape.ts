@@ -38,6 +38,8 @@ export function createTape(format: string): TapeControl {
     <rect class="tape__rule" x="46" y="22" width="58" height="1.2" rx="0.6"/>
     <rect class="tape__rule" x="46" y="26.5" width="42" height="1.2" rx="0.6"/>
     <rect class="tape__window" x="21" y="38" width="78" height="31" rx="15.5"/>
+    <path class="tape__run tape__run--top" d=""/>
+    <path class="tape__run tape__run--bottom" d=""/>
     <circle class="tape__pack tape__pack--left" cx="${LEFT_CENTER.x}" cy="${LEFT_CENTER.y}" r="${PACK_MAX_RADIUS}"/>
     <circle class="tape__pack tape__pack--right" cx="${RIGHT_CENTER.x}" cy="${RIGHT_CENTER.y}" r="${PACK_MIN_RADIUS}"/>
     <path class="tape__strand" d="M${LEFT_CENTER.x + 1} 67.4 L${RIGHT_CENTER.x - 1} 67.4"/>
@@ -49,14 +51,22 @@ export function createTape(format: string): TapeControl {
   const left = svg.querySelector<SVGCircleElement>(".tape__pack--left")!;
   const right = svg.querySelector<SVGCircleElement>(".tape__pack--right")!;
 
+  const runTop = svg.querySelector<SVGPathElement>(".tape__run--top")!;
+  const runBottom = svg.querySelector<SVGPathElement>(".tape__run--bottom")!;
+
   return {
     element: svg,
     update(state, percent) {
       const progress = state === "done" ? 1 : clamp(percent, 0, 100) / 100;
       // área da fita se conserva: o raio acompanha a raiz do que sobra e do que foi enrolado
       const radius = (share: number) => Math.sqrt(PACK_MIN_RADIUS ** 2 + (PACK_MAX_RADIUS ** 2 - PACK_MIN_RADIUS ** 2) * share);
-      left.setAttribute("r", radius(1 - progress).toFixed(2));
-      right.setAttribute("r", radius(progress).toFixed(2));
+      const leftRadius = radius(1 - progress);
+      const rightRadius = radius(progress);
+      left.setAttribute("r", leftRadius.toFixed(2));
+      right.setAttribute("r", rightRadius.toFixed(2));
+      // a fita sai do topo e da base de um pacote e chega ao outro
+      runTop.setAttribute("d", `M${LEFT_CENTER.x} ${(LEFT_CENTER.y - leftRadius).toFixed(2)} L${RIGHT_CENTER.x} ${(RIGHT_CENTER.y - rightRadius).toFixed(2)}`);
+      runBottom.setAttribute("d", `M${LEFT_CENTER.x} ${(LEFT_CENTER.y + leftRadius).toFixed(2)} L${RIGHT_CENTER.x} ${(RIGHT_CENTER.y + rightRadius).toFixed(2)}`);
       svg.dataset.state = state;
     },
   };

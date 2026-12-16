@@ -17,78 +17,159 @@
       }
 
       body {
+        position: relative;
         width: 1280px;
         height: 640px;
         overflow: hidden;
         background: #0b0b0e;
         color: #f1ede4;
         font-family: "Archivo EZ", "Segoe UI", system-ui, sans-serif;
+      }
+
+      /* Tudo que importa fica no quadrado central de 640x640: é o recorte que
+         o GitHub e as redes sociais fazem em prévias pequenas. */
+      .center {
+        position: absolute;
+        top: 0;
+        left: 320px;
+        width: 640px;
+        height: 540px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        text-align: center;
+      }
+
+      .brand {
         display: flex;
         align-items: center;
-        gap: 48px;
-        padding: 0 72px;
+        gap: 14px;
       }
 
       .icon {
-        width: 340px;
-        height: 340px;
-        flex: none;
-      }
-
-      .text {
-        display: flex;
-        flex-direction: column;
-        gap: 22px;
+        width: 96px;
+        height: 96px;
       }
 
       .name {
-        font-size: 92px;
-        white-space: nowrap;
+        font-size: 48px;
         font-weight: 800;
         font-variation-settings: "wdth" 108;
-        letter-spacing: -0.04em;
-        line-height: 1;
+        letter-spacing: -0.03em;
         color: #f4efe3;
+        white-space: nowrap;
       }
 
       .tagline {
-        font-size: 44px;
+        font-size: 66px;
         font-weight: 800;
-        letter-spacing: -0.02em;
-        line-height: 1.1;
+        font-variation-settings: "wdth" 108;
+        letter-spacing: -0.04em;
+        line-height: 1.05;
+        white-space: nowrap;
+      }
+
+      .tagline span {
         color: #f97316;
       }
 
       .sub {
-        font-size: 25px;
-        line-height: 1.45;
+        font-size: 23px;
+        line-height: 1.4;
         color: #bab6ab;
-        max-width: 700px;
+        max-width: 580px;
       }
 
       .sticker {
-        align-self: flex-start;
-        margin-top: 8px;
-        padding: 10px 18px;
-        border-radius: 8px;
+        margin-top: 6px;
+        padding: 9px 16px;
+        border-radius: 5px;
         background: #2b5cf0;
         color: #f4efe3;
-        font-size: 21px;
+        font-size: 20px;
         font-weight: 800;
-        letter-spacing: 0.04em;
+        letter-spacing: 0.03em;
+        transform: rotate(-2deg);
+      }
+
+      .shelf {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 104px;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        gap: 6px;
+        border-top: 6px solid #2e2e38;
+        background: #101014;
+      }
+
+      .spine {
+        position: relative;
+        width: 44px;
+        border: 1.5px solid #3b3b46;
+        border-bottom: 0;
+        border-radius: 5px 5px 0 0;
+        background: #0e0e12;
+      }
+
+      .spine::before {
+        content: "";
+        position: absolute;
+        top: 10px;
+        left: 5px;
+        right: 5px;
+        height: 34px;
+        border-radius: 3px;
+        background: #f4efe3;
+        border-top: 7px solid #f97316;
+      }
+
+      .spine.is-blue::before {
+        border-top-color: #2b5cf0;
+      }
+
+      .spine::after {
+        content: "";
+        position: absolute;
+        top: 62px;
+        left: 12px;
+        right: 12px;
+        height: 3px;
+        border-radius: 2px;
+        background: #3b3b46;
       }
     </style>
   </head>
   <body>
-    <img class="icon" src="../../src-tauri/icons/source/icon.svg" alt="" />
-    <div class="text">
-      <div class="name">EZ Downloader</div>
-      <div class="tagline">Cole o link. A fita sai pronta.</div>
+    <div class="center">
+      <div class="brand">
+        <img class="icon" src="../../src-tauri/icons/source/icon.svg" alt="" />
+        <div class="name">EZ Downloader</div>
+      </div>
+      <div class="tagline">Cole o link.<br /><span>A fita sai pronta.</span></div>
       <p class="sub">
         YouTube, TikTok, Instagram e mais de 1000 sites. Sem anúncio, sem cadastro, sem instalar
         mais nada.
       </p>
-      <div class="sticker">Código aberto · Windows · macOS · Linux</div>
+      <div class="sticker">Gratuito · código aberto · Windows, macOS, Linux</div>
     </div>
+
+    <div class="shelf" id="shelf"></div>
+
+    <script>
+      const heights = [92, 84, 96, 88, 92, 80, 96, 86, 92, 84, 96, 90, 82, 94, 88, 96, 84, 92, 88, 96, 82, 90, 94, 86, 92, 84, 96, 88];
+      const shelf = document.getElementById("shelf");
+      heights.forEach((height, index) => {
+        const spine = document.createElement("div");
+        spine.className = "spine" + (index % 5 === 2 ? " is-blue" : "");
+        spine.style.height = `${height}px`;
+        shelf.appendChild(spine);
+      });
+    </script>
   </body>
 </html>
