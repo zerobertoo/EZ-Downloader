@@ -1,29 +1,43 @@
+@font-face {
+  font-family: "Archivo EZ";
+  src: url("fonts/archivo-latin-wdth-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+
 :root {
   color-scheme: dark;
-  --bg: #0b0908;
+  --bg: #0b0b0e;
   --accent: #f97316;
   --accent-bright: #fb923c;
 }
 
-/* Mesmos 5 temas do app (src/theme.ts), aplicados via data-theme no :root. */
-:root[data-theme="azure"] { --bg: #07090c; --accent: #38bdf8; --accent-bright: #7dd3fc; }
-:root[data-theme="verdant"] { --bg: #07090b; --accent: #34d399; --accent-bright: #6ee7b7; }
-:root[data-theme="violet"] { --bg: #09080d; --accent: #a78bfa; --accent-bright: #c4b5fd; }
-:root[data-theme="rose"] { --bg: #0a0709; --accent: #fb7185; --accent-bright: #fda4af; }
+/* Mesmos 5 temas e fundos do app (src/styles/tokens.css), aplicados via data-theme no :root. */
+:root[data-theme="azure"] { --bg: #090b0e; --accent: #38bdf8; --accent-bright: #7dd3fc; }
+:root[data-theme="verdant"] { --bg: #090c0b; --accent: #34d399; --accent-bright: #6ee7b7; }
+:root[data-theme="violet"] { --bg: #0b0a0f; --accent: #a78bfa; --accent-bright: #c4b5fd; }
+:root[data-theme="rose"] { --bg: #0d0a0b; --accent: #fb7185; --accent-bright: #fda4af; }
 
 :root {
-  /* Derivados do accent do tema, como no app: qualquer cor nova herda a
-     mesma linguagem visual sem precisar de um bloco por tema. */
-  --bg-glow: color-mix(in srgb, var(--accent) 10%, #0b0908);
-  --surface: color-mix(in srgb, var(--accent) 4%, #17120d);
-  --border: color-mix(in srgb, var(--accent) 10%, #2a2019);
-  --ink: #f4ede4;
-  --ink-dim: #a89a8c;
-  --on-accent: #100c08;
+  --surface: color-mix(in srgb, var(--accent) 4%, #14141a);
+  --border: color-mix(in srgb, var(--accent) 10%, #2e2e38);
+  --ink: #f1ede4;
+  --ink-dim: #bab6ab;
+  --paper: #f4efe3;
+  --green: #4ade80;
+  --on-accent: #140d08;
+  --radius-card: 18px;
+  --radius-control: 12px;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 * {
   box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
 }
 
 html,
@@ -35,78 +49,19 @@ body {
 body {
   background: var(--bg);
   color: var(--ink);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: "Archivo EZ", "Segoe UI", system-ui, sans-serif;
 }
 
 .hero {
   position: relative;
+  z-index: 1;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   gap: 20px;
-  padding: 56px 24px;
+  padding: 48px 24px;
   text-align: center;
-  overflow: hidden;
-}
-
-.hero-glow {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  background: radial-gradient(ellipse 90% 55% at 50% -10%, var(--bg-glow) 0%, transparent 70%);
-}
-
-.hero-glow::before,
-.hero-glow::after {
-  content: "";
-  position: absolute;
-  width: min(66vw, 640px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  filter: blur(90px);
-  will-change: transform;
-}
-
-.hero-glow::before {
-  top: -22%;
-  left: -12%;
-  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 34%, transparent), transparent 68%);
-  animation: blob-drift-a 24s ease-in-out infinite alternate;
-}
-
-.hero-glow::after {
-  bottom: -28%;
-  right: -14%;
-  background: radial-gradient(circle, color-mix(in srgb, var(--accent-bright) 26%, transparent), transparent 68%);
-  animation: blob-drift-b 31s ease-in-out infinite alternate;
-}
-
-/* Só translate: mudar a escala de uma camada borrada obriga o compositor a
-   re-rasterizar o blur de 90px em todo frame. */
-@keyframes blob-drift-a {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(14vw, 9vh, 0);
-  }
-}
-
-@keyframes blob-drift-b {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(-12vw, -8vh, 0);
-  }
-}
-
-.hero > *:not(.hero-glow) {
-  position: relative;
-  z-index: 1;
 }
 
 .brand {
@@ -118,10 +73,356 @@ body {
   font-size: 0.95rem;
 }
 
-/* Fica num canto, fora do fluxo de decisão do download: a cor é preferência,
-   não passo do fluxo, então não deve competir com o CTA nem com o seletor de
-   SO por espaço ou atenção (ainda mais no mobile, onde os três disputariam a
-   mesma faixa inferior da tela). */
+.brand-icon {
+  width: 34px;
+  height: 34px;
+}
+
+.brand-name {
+  color: var(--ink);
+  font-weight: 800;
+  font-variation-settings: "wdth" 108;
+  letter-spacing: -0.02em;
+}
+
+.headline {
+  margin: 0;
+  font-size: clamp(2.1rem, 6vw, 3.4rem);
+  line-height: 1.08;
+  font-weight: 800;
+  font-variation-settings: "wdth" 108;
+  letter-spacing: -0.04em;
+}
+
+.headline-accent {
+  color: var(--accent-bright);
+}
+
+.subhead {
+  max-width: 44ch;
+  margin: 0;
+  color: var(--ink-dim);
+  font-size: 1.05rem;
+  line-height: 1.5;
+}
+
+/* Mesmo desenho e mesmas cores da fita do app (src/components/tape.ts). */
+.tape-stage {
+  position: relative;
+  width: min(220px, 62vw);
+  margin: 8px 0 4px;
+}
+
+.tape {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.45));
+}
+
+.tape__shell { fill: #0e0e12; stroke: #3b3b46; stroke-width: 1.5; }
+.tape__flap { fill: #17171d; }
+.tape__notch { fill: #24242c; }
+.tape__panel { fill: #121217; stroke: #24242c; stroke-width: 0.8; }
+.tape__label { fill: var(--paper); }
+.tape__label-band { fill: var(--accent); }
+.tape__format { fill: #14141a; letter-spacing: 0.04em; font-family: "Archivo EZ", system-ui, sans-serif; }
+.tape__rule { fill: #b9b19c; }
+.tape__window { fill: #050507; stroke: var(--accent); stroke-width: 1; }
+.tape__pack { fill: #5a4636; stroke: #382b21; stroke-width: 0.6; }
+.tape__hub-ring,
+.tape__hub-core { fill: var(--paper); }
+.tape__spokes { fill: #5a4636; transform-box: fill-box; transform-origin: center; }
+
+.stamp {
+  position: absolute;
+  right: -22%;
+  bottom: 6%;
+  padding: 5px 10px;
+  border: 2px solid var(--green);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--green);
+  font-size: 0.8125rem;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  transform: rotate(-6deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tape__spokes {
+    animation: reel 1.5s linear infinite;
+  }
+  .stamp {
+    animation: stamp 560ms var(--ease-out) 600ms both;
+  }
+}
+
+@keyframes reel {
+  to { transform: rotate(-360deg); }
+}
+
+@keyframes stamp {
+  0% { opacity: 0; transform: rotate(-18deg) scale(2.2); }
+  60% { opacity: 1; transform: rotate(-4deg) scale(0.94); }
+  100% { opacity: 1; transform: rotate(-6deg) scale(1); }
+}
+
+.action-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: min(100%, 560px);
+  padding: 28px 28px 24px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.4);
+}
+
+.action-title {
+  margin: 0;
+  color: var(--ink-dim);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.steps {
+  margin: 0;
+  padding-left: 1.2em;
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1.7;
+  text-align: left;
+}
+
+.steps li::marker {
+  color: var(--accent-bright);
+  font-weight: 800;
+}
+
+/* Botão primário do app (components.css .btn--primary): aresta inferior escura
+   em vez de brilho, e afunda ao apertar. */
+.download-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 14px 26px;
+  border-radius: var(--radius-control);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 800;
+  font-size: 1.05rem;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--accent) 55%, #000), 0 8px 18px rgba(0, 0, 0, 0.3);
+  transition: transform 0.15s var(--ease-out), box-shadow 0.15s var(--ease-out), background 0.15s var(--ease-out);
+}
+
+.download-btn:hover {
+  background: var(--accent-bright);
+  transform: translateY(-1px);
+}
+
+.download-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--accent) 55%, #000), 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+.download-btn:focus-visible {
+  outline: 2px solid var(--accent-bright);
+  outline-offset: 3px;
+}
+
+.download-btn.is-loading {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+.download-btn-icon {
+  flex-shrink: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .download-btn:hover .download-btn-icon,
+  .download-btn:focus-visible .download-btn-icon {
+    animation: icon-bob 1.2s ease-in-out infinite;
+  }
+}
+
+@keyframes icon-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(3px);
+  }
+}
+
+.download-hint {
+  margin: 0;
+  max-width: 46ch;
+  color: var(--ink-dim);
+  font-size: 0.85rem;
+  line-height: 1.45;
+  min-height: 1em;
+}
+
+.windows-help {
+  width: 100%;
+  max-width: 46ch;
+  color: var(--ink-dim);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.windows-help summary {
+  cursor: pointer;
+  color: var(--ink);
+  font-weight: 700;
+  text-align: center;
+}
+
+.windows-help summary:focus-visible {
+  outline: 2px solid var(--accent-bright);
+  outline-offset: 2px;
+}
+
+.windows-help p,
+.windows-help ul {
+  margin: 8px 0 0;
+}
+
+.windows-help ul {
+  padding-left: 1.2em;
+}
+
+.detect-note {
+  margin: 0;
+  max-width: 46ch;
+  color: var(--ink-dim);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.os-toggle,
+.copy-link {
+  border: none;
+  background: none;
+  padding: 8px 4px;
+  color: var(--ink-dim);
+  font: inherit;
+  font-size: 0.85rem;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.os-toggle:hover,
+.os-toggle:focus-visible,
+.copy-link:hover,
+.copy-link:focus-visible {
+  color: var(--accent-bright);
+}
+
+.os-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  max-width: 480px;
+}
+
+.os-pill {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink-dim);
+  border-radius: 999px;
+  padding: 11px 16px;
+  min-height: 44px;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.os-pill:hover {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+.os-pill:focus-visible {
+  outline: 2px solid var(--accent-bright);
+  outline-offset: 2px;
+}
+
+.os-pill.is-active {
+  border-color: var(--accent);
+  color: var(--accent-bright);
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+}
+
+.os-pill.is-secondary {
+  padding: 8px 14px;
+  font-size: 0.78rem;
+  opacity: 0.7;
+}
+
+.app-shot {
+  width: min(100%, 720px);
+  margin: 12px 0 0;
+}
+
+.app-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.4);
+}
+
+.app-shot figcaption {
+  margin-top: 12px;
+  color: var(--ink-dim);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.footer {
+  margin-top: 24px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-dim);
+  font-size: 0.85rem;
+}
+
+.footer a {
+  color: var(--ink-dim);
+  text-decoration: none;
+}
+
+.footer a:hover {
+  color: var(--accent-bright);
+}
+
+.footer a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.footer-dot {
+  opacity: 0.5;
+}
+
 .theme-picker {
   position: fixed;
   top: 16px;
@@ -149,7 +450,8 @@ body {
   transform: scale(1.08);
 }
 
-.theme-toggle:focus-visible {
+.theme-toggle:focus-visible,
+.theme-swatch:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
@@ -161,7 +463,7 @@ body {
   gap: 6px;
   padding: 6px;
   max-width: 200px;
-  border-radius: 14px;
+  border-radius: var(--radius-control);
   background: var(--surface);
   border: 1px solid var(--border);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
@@ -185,11 +487,6 @@ body {
   transform: scale(1.1);
 }
 
-.theme-swatch:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 2px;
-}
-
 .theme-swatch.is-active {
   border-color: var(--ink);
   box-shadow: 0 0 0 2px var(--surface);
@@ -206,11 +503,9 @@ body {
   }
 }
 
-/* Troca de tema: círculo na cor escolhida cresce a partir do swatch clicado
-   e varre a tela, com as cores do site trocando por baixo enquanto ele passa.
-   Cor sólida e só transform/opacity animados, pra manter tudo na GPU.
-   z-index 0: passa por cima do fundo, mas SEMPRE por baixo do conteúdo
-   (z-index 1) e do seletor (z-index 30), então nada some da tela. */
+/* Troca de tema: círculo na cor escolhida cresce a partir do swatch e varre a
+   tela. z-index 0 passa por cima do fundo, mas sempre por baixo do conteúdo
+   (z-index 1) e do seletor (z-index 30). */
 .theme-circle {
   position: fixed;
   z-index: 0;
@@ -227,380 +522,25 @@ body {
   transform: translate(-50%, -50%) scale(var(--scale));
 }
 
-/* Dissolve no fim, já com o tema real aplicado por baixo: evita o corte seco
-   de "tela cheia de cor" pra página. */
 .theme-circle.is-fading {
   opacity: 0;
 }
 
-.brand-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 7px;
-  background: var(--accent);
-  color: var(--on-accent);
-}
-
-.headline {
-  margin: 0;
-  font-size: clamp(2.1rem, 6vw, 3.4rem);
-  line-height: 1.12;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-}
-
-.headline-accent {
-  color: var(--accent-bright);
-}
-
-.subhead {
-  max-width: 44ch;
-  margin: 0;
-  color: var(--ink-dim);
-  font-size: 1.05rem;
-  line-height: 1.5;
-}
-
-.steps {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0;
-  max-width: 640px;
-  margin: 12px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.step {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  width: 148px;
-}
-
-.step-badge {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: var(--accent);
-  color: var(--on-accent);
-  font-size: 0.75rem;
-  font-weight: 800;
-}
-
-.step-icon {
-  color: var(--accent-bright);
-}
-
-.step-label {
-  color: var(--ink-dim);
-  font-size: 0.85rem;
-  line-height: 1.35;
-}
-
-.step-connector {
-  flex: 1;
-  min-width: 28px;
-  max-width: 56px;
-  height: 2px;
-  margin: 0 4px 34px;
-  border-radius: 999px;
-  background: var(--border);
-  position: relative;
-  overflow: hidden;
-}
-
-.step-dot {
-  position: absolute;
-  top: 50%;
-  left: 0;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--accent);
-  /* translate em vez de left: 'left' é propriedade de layout e forçava
-     reflow a cada frame, em loop infinito. */
-  animation: step-flow 2.4s ease-in-out infinite;
-}
-
-.step-connector:nth-of-type(2) .step-dot {
-  animation-delay: 1.2s;
-}
-
-@keyframes step-flow {
-  0% {
-    transform: translate(-8px, -50%);
-    opacity: 0;
-  }
-  15% {
-    opacity: 1;
-  }
-  85% {
-    opacity: 1;
-  }
-  100% {
-    /* 64px cobre a largura máxima do conector (56px); o que passar disso
-       é cortado pelo overflow: hidden. */
-    transform: translate(64px, -50%);
-    opacity: 0;
-  }
-}
-
-@media (max-width: 640px) {
-  .steps {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 14px;
-    max-width: 280px;
-  }
-  .step {
-    flex-direction: row;
-    width: auto;
-    text-align: left;
-    gap: 12px;
-  }
-  .step-label {
-    text-align: left;
-  }
-  .step-connector {
-    display: none;
-  }
-}
-
-.download-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 14px;
-  padding: 16px 28px;
-  border-radius: 12px;
-  background: var(--accent);
-  color: var(--on-accent);
-  font-weight: 700;
-  font-size: 1.05rem;
-  text-decoration: none;
-  /* Halo derivado do accent do tema. Antes era o laranja do ember fixo,
-     o que deixava um brilho laranja embaixo do botão nos outros 4 temas. */
-  box-shadow: 0 8px 24px -8px color-mix(in srgb, var(--accent) 55%, transparent);
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
-}
-
-.download-btn:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 12px 28px -8px color-mix(in srgb, var(--accent) 65%, transparent);
-}
-
-.download-btn:focus-visible {
-  outline: 2px solid var(--accent-bright);
-  outline-offset: 3px;
-}
-
-.download-btn.is-loading {
-  opacity: 0.7;
-  pointer-events: none;
-}
-
-.download-btn-icon {
-  flex-shrink: 0;
-  animation: icon-bob 1.6s ease-in-out infinite;
-}
-
-@keyframes icon-bob {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(3px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .download-btn-icon,
-  .step-dot,
-  .hero-glow::before,
-  .hero-glow::after {
-    animation: none;
-  }
-  .step-dot {
-    opacity: 0;
-  }
-}
-
-.download-hint {
-  margin: 0;
-  max-width: 46ch;
-  color: var(--ink-dim);
-  font-size: 0.8rem;
-  line-height: 1.4;
-  min-height: 1em;
-}
-
-.detect-note {
-  margin: 0;
-  color: var(--ink-dim);
-  font-size: 0.9rem;
-}
-
-.os-toggle {
-  border: none;
-  background: none;
-  padding: 4px 0;
-  color: var(--ink-dim);
-  font-size: 0.85rem;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  cursor: pointer;
-}
-
-.os-toggle:hover,
-.os-toggle:focus-visible {
-  color: var(--accent-bright);
-}
-
-.os-switcher {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  max-width: 480px;
-}
-
-.os-pill {
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--ink-dim);
-  border-radius: 999px;
-  padding: 11px 16px;
-  min-height: 44px;
-  font-size: 0.85rem;
-  cursor: pointer;
-  transition: border-color 0.15s ease, color 0.15s ease;
-}
-
-.os-pill:hover {
-  border-color: var(--accent);
-  color: var(--ink);
-}
-
-.os-pill:focus-visible {
-  outline: 2px solid var(--accent-bright);
-  outline-offset: 2px;
-}
-
-.os-pill.is-active {
-  border-color: var(--accent);
-  color: var(--accent-bright);
-  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
-}
-
-/* Formatos alternativos da mesma família de SO (ex: .deb/.rpm ao lado do
-   AppImage): o código já escolhe um padrão sensato, então essas opções
-   pesam menos visualmente em vez de competir de igual pra igual. */
-.os-pill.is-secondary {
-  padding: 8px 14px;
-  font-size: 0.78rem;
-  opacity: 0.7;
-}
-
-.footer {
-  margin-top: 36px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--ink-dim);
-  font-size: 0.85rem;
-}
-
-.footer a {
-  color: var(--ink-dim);
-  text-decoration: none;
-}
-
-.footer a:hover {
-  color: var(--accent-bright);
-}
-
-.footer-dot {
-  opacity: 0.5;
-}
-
-/* ── Fundo animado ──────────────────────────────────────────── */
-/* Canvas com o fluxo de download (background.js). O background do próprio
-   elemento faz a camada base, na mesma composição do #app (src/styles.css). */
 .bg-canvas {
   position: fixed;
   inset: 0;
   z-index: 0;
+  width: 100%;
+  height: 100lvh;
+  opacity: 0.45;
   pointer-events: none;
-  background:
-    radial-gradient(ellipse 70% 35% at 50% -2%, color-mix(in srgb, var(--accent) 9%, transparent) 0%, transparent 60%),
-    radial-gradient(ellipse 45% 25% at 85% 90%, rgba(80, 40, 180, 0.05) 0%, transparent 55%);
-}
-
-/* ── Card de ação ───────────────────────────────────────────── */
-/* Vidro sobre a rede animada: agrupa passos, CTA e seletor de sistema num
-   bloco só, com a mesma linguagem do .input-card do app (borda, fio de accent
-   no topo, blur). A headline fica fora, solta no fundo. */
-.action-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 18px;
-  width: min(100%, 620px);
-  margin-top: 6px;
-  padding: 30px 32px 26px;
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  background: color-mix(in srgb, var(--accent) 7%, rgba(10, 8, 7, 0.4));
-  backdrop-filter: blur(14px) saturate(1.5);
-  -webkit-backdrop-filter: blur(14px) saturate(1.5);
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.04) inset,
-    0 18px 48px rgba(0, 0, 0, 0.42);
-}
-
-/* Sem backdrop-filter o vidro vira só um retângulo transparente: aí é melhor
-   fechar o fundo pra o texto não competir com a rede. */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .action-card {
-    background: color-mix(in srgb, var(--accent) 6%, rgba(10, 8, 7, 0.92));
-  }
-}
-
-.action-card::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 15%;
-  right: 15%;
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    color-mix(in srgb, var(--accent) 70%, transparent) 35%,
-    color-mix(in srgb, var(--accent) 70%, transparent) 65%,
-    transparent
-  );
-}
-
-/* O espaçamento agora é o gap do card. */
-.action-card .steps,
-.action-card .download-btn {
-  margin-top: 0;
 }
 
 @media (max-width: 640px) {
   .action-card {
-    padding: 24px 20px 22px;
+    padding: 24px 18px 20px;
+  }
+  .stamp {
+    right: -12%;
   }
 }

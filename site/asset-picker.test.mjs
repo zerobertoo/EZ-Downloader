@@ -28,7 +28,10 @@ assert.equal(pickAsset([], "win"), null);
 assert.equal(detectOS("Mozilla/5.0 (Windows NT 10.0; Win64; x64)", "Win32"), "win");
 assert.equal(detectOS("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15)", "MacIntel"), "mac-arm");
 assert.equal(detectOS("Mozilla/5.0 (X11; Linux x86_64)", "Linux x86_64"), "linux-appimage");
-assert.equal(detectOS("Mozilla/5.0 (Linux; Android 14)", "Linux armv8l"), null);
-assert.equal(detectOS("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0)", "iPhone"), null);
+assert.equal(detectOS("Mozilla/5.0 (Linux; Android 14)", "Linux armv8l"), "mobile");
+assert.equal(detectOS("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)", "iPhone"), "mobile");
+assert.equal(detectOS("Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X)", "iPad"), "mobile");
+assert.equal(detectOS("Mozilla/5.0 (X11; CrOS x86_64 14541.0.0)", "Linux x86_64"), "linux-appimage");
+assert.equal(detectOS("", ""), null);
 
 console.log("asset-picker: todos os casos passaram");

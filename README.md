@@ -1,28 +1,30 @@
 <div align="center">
 
+<img src="src-tauri/icons/icon.png" alt="Ícone do EZ Downloader: uma fita VHS recebendo uma seta de download" width="128" />
+
 # EZ Downloader
 
-**Baixe vídeos e áudios de qualquer lugar, sem complicação.**
+**Cole o link. A fita sai pronta.**
 
-Interface gráfica moderna para o [yt-dlp](https://github.com/yt-dlp/yt-dlp), sem linha de comando, sem configuração, sem dependências para instalar.
+YouTube, TikTok, Instagram e mais de 1000 sites. Sem anúncio, sem cadastro, sem instalar mais nada.
 
 [![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-orange?style=flat-square)](LICENSE)
-[![Plataformas](https://img.shields.io/badge/plataformas-Windows%20%7C%20macOS%20%7C%20Linux-blue?style=flat-square)](#-instalação)
+[![Plataformas](https://img.shields.io/badge/plataformas-Windows%20%7C%20macOS%20%7C%20Linux-blue?style=flat-square)](#instalação)
 [![yt-dlp](https://img.shields.io/badge/powered%20by-yt--dlp-grey?style=flat-square)](https://github.com/yt-dlp/yt-dlp)
 
 </div>
 
 ---
 
-## ✨ O que é?
+## O que é
 
-EZ Downloader é um aplicativo desktop que coloca o poder do **yt-dlp** em uma interface simples e bonita. Cole uma URL, escolha o formato e clique em baixar, é só isso.
+EZ Downloader é um aplicativo desktop de código aberto que usa o **yt-dlp** por baixo, sem linha de comando. Cada download vira uma fita na prateleira: cole a URL, escolha o formato e clique em Baixar.
 
-Funciona com **YouTube, TikTok, Instagram, Twitter/X, Twitch, Facebook** e mais de **1000 outros sites**.
+Funciona com **YouTube, TikTok, Instagram, Twitter/X, Twitch, Facebook** e mais de **1000 outros sites**. O yt-dlp e o ffmpeg já vêm dentro do app.
 
 ---
 
-## 🖼️ Telas
+## Telas
 
 **Modo Básico**: cole o link, escolha MP4 ou MP3 e baixe. Cada download vira uma fita na prateleira.
 
@@ -38,7 +40,7 @@ Funciona com **YouTube, TikTok, Instagram, Twitter/X, Twitch, Facebook** e mais 
 
 ---
 
-## 📥 Instalação
+## Instalação
 
 Acesse a página de [Releases](https://github.com/zerobertoo/EZ-Downloader/releases/latest) e baixe o instalador para o seu sistema:
 
@@ -51,11 +53,11 @@ Acesse a página de [Releases](https://github.com/zerobertoo/EZ-Downloader/relea
 
 > Não é necessário instalar o yt-dlp nem o ffmpeg, tudo já vem embutido.
 
-> ⚠️ **No Windows, o Chrome ou o SmartScreen podem avisar que o arquivo "não é baixado com frequência" ou é "malicioso".** É falso positivo: o app não tem certificado de assinatura de código (custa caro, é um projeto pessoal e gratuito), e não porque contenha algo malicioso. Pra baixar/instalar mesmo assim: no aviso do Chrome, clique em "Mostrar mais" → "Manter mesmo assim"; no SmartScreen, clique em "Mais informações" → "Executar assim mesmo".
+> **No Windows, o Chrome ou o SmartScreen podem avisar que o arquivo "não é baixado com frequência" ou é "malicioso".** É falso positivo: o app não tem certificado de assinatura de código (custa caro, é um projeto pessoal e gratuito), e não porque contenha algo malicioso. Pra baixar/instalar mesmo assim: no aviso do Chrome, clique em "Mostrar mais" → "Manter mesmo assim"; no SmartScreen, clique em "Mais informações" → "Executar assim mesmo".
 
 ---
 
-## 🚀 Como usar
+## Como usar
 
 **Modo Básico** (padrão): cole o link, deixe **MP4** ou **MP3** marcado (a escolha fica lembrada) e clique em **Baixar** (ou aperte Enter). O download entra na prateleira e começa sozinho. Vários links separados por espaço também funcionam.
 
@@ -67,22 +69,22 @@ Atalhos (Ctrl, ou Cmd no macOS): `L` foca o link, `M` alterna o modo, `H` abre o
 
 ---
 
-## ⚙️ Funcionalidades
+## Funcionalidades
 
-- 🎞️ **Prateleira de fitas**: cada download é uma fita VHS com progresso, velocidade e tempo restante, e carimbo ao terminar
-- ⏯️ **Fila confiável**: pausa, retomada, prioridade e limite de downloads simultâneos; sobrevive ao fechamento do app
-- 📋 **Playlists e duplicatas**: seleção de itens, "só este vídeo" e aviso de link já baixado
-- 🛠️ **Otimizar compatibilidade**: gera uma cópia MP4 (H.264) de arquivos com codec pouco compatível, na pasta que você escolher
-- 🔎 **Detalhes técnicos**: comando e log do yt-dlp dentro de cada item, para diagnóstico
-- 🎨 **Cinco temas de cor**: Brasa, Azul, Verde, Violeta e Rosa, com respeito a `prefers-reduced-motion`
-- ⌨️ **Acessível**: navegação completa por teclado e componentes próprios, sem controles nativos
-- 🌐 **+1000 sites suportados**: qualquer plataforma que o yt-dlp suporte
-- 📦 **Zero dependências**: yt-dlp e ffmpeg já estão incluídos no app
-- 🖥️ **Multiplataforma**: Windows, macOS (Intel e Apple Silicon) e Linux
+- **Prateleira de fitas**: cada download é uma fita VHS com progresso, velocidade e tempo restante, e carimbo ao terminar
+- **Fila confiável**: pausa, retomada, prioridade e limite de downloads simultâneos; sobrevive ao fechamento do app
+- **Playlists e duplicatas**: seleção de itens, "só este vídeo" e aviso de link já baixado
+- **Otimizar compatibilidade**: gera uma cópia MP4 (H.264) de arquivos com codec pouco compatível, na pasta que você escolher
+- **Detalhes técnicos**: comando e log do yt-dlp dentro de cada item, para diagnóstico
+- **Cinco temas de cor**: Brasa, Azul, Verde, Violeta e Rosa, com respeito a `prefers-reduced-motion`
+- **Acessível**: navegação completa por teclado e componentes próprios, sem controles nativos
+- **Mais de 1000 sites**: qualquer plataforma que o yt-dlp suporte
+- **Zero dependências**: yt-dlp e ffmpeg já estão incluídos no app
+- **Multiplataforma**: Windows, macOS (Intel e Apple Silicon) e Linux
 
 ---
 
-## 🛠️ Para desenvolvedores
+## Para desenvolvedores
 
 <details>
 <summary>Expandir</summary>
@@ -155,14 +157,14 @@ O `yt-dlp` e o `ffmpeg` ficam em `resources/bin/<platform>/`, baixados por `scri
 
 ---
 
-## 📄 Licença
+## Licença
 
 Distribuído sob a licença [MIT](LICENSE).
 
-## 🤝 Contribuições
+## Contribuições
 
 Issues e pull requests são bem-vindos! Para reportar um bug ou sugerir algo, use os [formulários de issue](https://github.com/zerobertoo/EZ-Downloader/issues/new/choose). O passo a passo para enviar código está em [CONTRIBUTING.md](CONTRIBUTING.md), e vulnerabilidades seguem a [política de segurança](SECURITY.md).
 
-## 🔗 Créditos
+## Créditos
 
 Feito com [yt-dlp](https://github.com/yt-dlp/yt-dlp) e [Tauri](https://tauri.app/).

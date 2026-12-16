@@ -203,17 +203,17 @@
 
 .tape { display: block; overflow: visible; }
 .tape__shell { fill: #0e0e12; stroke: #3b3b46; stroke-width: 1.5; }
-.tape__screw { fill: #2c2c35; }
+.tape__flap { fill: #17171d; }
+.tape__notch { fill: #24242c; }
+.tape__panel { fill: #121217; stroke: #24242c; stroke-width: 0.8; }
 .tape__label { fill: var(--paper); }
 .tape__label-band { fill: var(--accent); }
-.tape__format { fill: var(--ink); font-family: var(--font-ui); letter-spacing: 0.04em; }
+.tape__format { fill: #14141a; font-family: var(--font-ui); letter-spacing: 0.04em; }
 .tape__rule { fill: #b9b19c; }
 .tape__window { fill: #050507; stroke: #2e2e38; stroke-width: 1; }
 .tape__pack { fill: #5a4636; stroke: #382b21; stroke-width: 0.6; transition: r var(--dur-slow) var(--ease-out); transform-box: fill-box; transform-origin: center; }
-.tape__strand { stroke: #5a4636; stroke-width: 1.4; fill: none; stroke-dasharray: 4 2.5; }
 .tape__hub-ring { fill: var(--paper); }
-.tape__hole { fill: #050507; }
-.tape__spokes { fill: var(--paper); transform-box: fill-box; transform-origin: center; }
+.tape__spokes { fill: #5a4636; transform-box: fill-box; transform-origin: center; }
 .tape__hub-core { fill: var(--paper); }
 .tape__loose { fill: none; stroke: #5a4636; stroke-width: 1.8; stroke-linecap: round; opacity: 0; }
 .tape[data-state="failed"] .tape__loose { opacity: 1; }
@@ -225,14 +225,8 @@
 @media (prefers-reduced-motion: no-preference) {
   .tape[data-state="active"] .tape__spokes, .tape[data-state="loading"] .tape__spokes { animation: reel 1.5s linear infinite; }
   .tape[data-state="loading"] .tape__spokes { animation-duration: 0.9s; }
-  .tape[data-state="active"] .tape__strand, .tape[data-state="loading"] .tape__strand { animation: strand 0.5s linear infinite; }
-  .tape[data-state="loading"] .tape__pack--left { animation: pack-a 1.8s var(--ease-in-out) infinite alternate; }
-  .tape[data-state="loading"] .tape__pack--right { animation: pack-b 1.8s var(--ease-in-out) infinite alternate; }
 }
 @keyframes reel { to { transform: rotate(-360deg); } }
-@keyframes strand { to { stroke-dashoffset: -13; } }
-@keyframes pack-a { from { transform: scale(1); } to { transform: scale(0.62); } }
-@keyframes pack-b { from { transform: scale(0.62); } to { transform: scale(1); } }
 
 @media (max-width: 680px) {
   .topbar { padding: 0 14px; }

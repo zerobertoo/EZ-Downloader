@@ -1,20 +1,24 @@
 import { ASSET_PATTERNS, pickAsset, detectOS } from "./asset-picker.js";
+import { VIEW_COPY, chooseDownloadView, fetchWithTimeout } from "./download-state.js";
 
 const REPO = "zerobertoo/EZ-Downloader";
-const RELEASES_URL = `https://github.com/${REPO}/releases/latest`;
+const RELEASES_URL = `https://github.com/${REPO}/releases`;
 const CACHE_KEY = "ez-latest-release";
 const CACHE_TTL_MS = 10 * 60 * 1000;
-// Formatos que já têm um irmão "padrão" na mesma família de SO — mostrados
-// com menos peso visual pra não competir com a opção que a maioria já usa.
+const FETCH_TIMEOUT_MS = 6000;
+// Formatos que já têm um irmão "padrão" na mesma família de SO: aparecem com
+// menos peso pra não competir com a opção que a maioria já usa.
 const SECONDARY_ASSET_KEYS = new Set(["mac-intel", "linux-deb", "linux-rpm"]);
-const SECURITY_WARNING_HINT =
-  "Seu sistema pode alertar que o instalador não é reconhecido — normal em apps sem assinatura paga. Código aberto, confira o repositório abaixo.";
+const DIRECT_HINT = "Gratuito e de código aberto. O Windows pode pedir uma confirmação na primeira vez.";
+const DOWNLOAD_STARTED_HINT = "Download iniciado. Confira a sua pasta de Downloads.";
+
+const byId = (id) => document.getElementById(id);
 
 async function fetchLatestRelease() {
   const cached = readCache();
   if (cached) return cached;
 
-  const res = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`);
+  const res = await fetchWithTimeout(`https://api.github.com/repos/${REPO}/releases/latest`, FETCH_TIMEOUT_MS);
   if (!res.ok) throw new Error(`GitHub API respondeu ${res.status}`);
   const data = await res.json();
   const release = {
@@ -41,43 +45,63 @@ function writeCache(release) {
   try {
     localStorage.setItem(CACHE_KEY, JSON.stringify({ savedAt: Date.now(), release }));
   } catch {
-    // localStorage indisponível (modo privado etc.) — cache é só otimização, segue sem ele.
+    // o cache é só otimização: sem localStorage a página segue funcionando
   }
 }
 
-// Só true quando o botão aponta pro instalador direto — no fallback ele leva
-// pra página de releases do GitHub, e "confira sua pasta de Downloads" não
-// faz sentido pra uma navegação de página.
+// "Confira sua pasta de Downloads" só faz sentido quando o botão baixa o instalador.
 let isDirectDownload = false;
 
-function setCta(url, label) {
-  const btn = document.getElementById("downloadBtn");
-  btn.href = url;
-  document.getElementById("downloadBtnLabel").textContent = label;
-  btn.classList.remove("is-loading");
-  document.getElementById("downloadHint").textContent = SECURITY_WARNING_HINT;
+function setButton({ url, label, loading = false }) {
+  const btn = byId("downloadBtn");
+  btn.hidden = false;
+  btn.href = url ?? "#";
+  byId("downloadBtnLabel").textContent = label;
+  btn.classList.toggle("is-loading", loading);
+  btn.setAttribute("aria-disabled", String(loading));
+  btn.tabIndex = loading ? -1 : 0;
+}
+
+function setNote(text) {
+  const note = byId("detectNote");
+  note.textContent = text ?? "";
+  note.hidden = !text;
+}
+
+function setDirectCta(picked, version, key) {
+  const versionSuffix = version ? ` (${version})` : "";
+  setButton({ url: picked.url, label: `Baixar para ${picked.label}${versionSuffix}` });
+  byId("downloadHint").textContent = DIRECT_HINT;
+  byId("windowsHelp").hidden = key !== "win";
+  setNote("");
   isDirectDownload = true;
 }
 
-function setFallback() {
-  const btn = document.getElementById("downloadBtn");
-  btn.href = RELEASES_URL;
-  document.getElementById("downloadBtnLabel").textContent = "Ver todos os downloads no GitHub";
-  btn.classList.remove("is-loading");
-  document.getElementById("detectNote").hidden = false;
-  document.getElementById("downloadHint").textContent = "";
+function setReleasesCta(label) {
+  setButton({ url: RELEASES_URL, label });
+  byId("downloadHint").textContent = "";
+  byId("windowsHelp").hidden = true;
   isDirectDownload = false;
 }
 
-// Reforça a mesma mensagem no instante de maior ansiedade do fluxo: o clique.
-function confirmDownloadStarted() {
-  if (!isDirectDownload) return;
-  document.getElementById("downloadHint").textContent =
-    "Download iniciado — confira sua pasta de Downloads. " + SECURITY_WARNING_HINT;
+function hideCta() {
+  byId("downloadBtn").hidden = true;
+  byId("downloadHint").textContent = "";
+  byId("windowsHelp").hidden = true;
+  isDirectDownload = false;
+}
+
+function confirmDownloadStarted(event) {
+  const btn = byId("downloadBtn");
+  if (btn.getAttribute("aria-disabled") === "true") {
+    event.preventDefault();
+    return;
+  }
+  if (isDirectDownload) byId("downloadHint").textContent = DOWNLOAD_STARTED_HINT;
 }
 
 function renderSwitcher(release, activeKey) {
-  const wrap = document.getElementById("osSwitcher");
+  const wrap = byId("osSwitcher");
   wrap.innerHTML = "";
   for (const p of ASSET_PATTERNS) {
     const btn = document.createElement("button");
@@ -91,51 +115,80 @@ function renderSwitcher(release, activeKey) {
   }
 }
 
-function showSwitcher(release, activeKey) {
-  document.getElementById("osToggle").hidden = true;
-  document.getElementById("osSwitcher").hidden = false;
-  renderSwitcher(release, activeKey);
+function setSwitcherOpen(open, release, activeKey) {
+  byId("osSwitcher").hidden = !open;
+  byId("osToggle").setAttribute("aria-expanded", String(open));
+  if (open) renderSwitcher(release, activeKey);
 }
 
 function selectOS(release, key) {
-  const picked = release && pickAsset(release.assets, key);
-  if (picked) {
-    const versionSuffix = release.version ? ` (${release.version})` : "";
-    setCta(picked.url, `Baixar para ${picked.label}${versionSuffix}`);
-    document.getElementById("detectNote").hidden = true;
-  } else {
-    setFallback();
-  }
-  // Só re-renderiza se o seletor já estiver visível (usuário abriu via
-  // toggle ou a detecção falhou); com detecção automática ele fica
-  // escondido e não precisa ser montado.
-  if (!document.getElementById("osSwitcher").hidden) {
-    renderSwitcher(release, key);
-  }
+  const picked = pickAsset(release.assets, key);
+  if (picked) setDirectCta(picked, release.version, key);
+  else setReleasesCta("Ver versões no GitHub");
+  if (!byId("osSwitcher").hidden) renderSwitcher(release, key);
+}
+
+function showMobileView() {
+  hideCta();
+  setNote(VIEW_COPY.mobile.note);
+  byId("copyLinkBtn").hidden = false;
+}
+
+function showApiFailedView() {
+  setReleasesCta("Ver versões no GitHub");
+  setNote(VIEW_COPY["api-failed"].note);
+}
+
+function showUndetectedView(release) {
+  hideCta();
+  setNote(VIEW_COPY.undetected.note);
+  setSwitcherOpen(true, release, null);
+}
+
+function showDirectView(release, key) {
+  selectOS(release, key);
+  const toggle = byId("osToggle");
+  toggle.hidden = false;
+  let open = false;
+  toggle.addEventListener("click", () => {
+    open = !open;
+    setSwitcherOpen(open, release, key);
+  });
+}
+
+function wireCopyLink() {
+  const btn = byId("copyLinkBtn");
+  btn.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(location.href);
+      btn.textContent = "Endereço copiado";
+    } catch {
+      btn.textContent = "Não deu para copiar. Copie o endereço pela barra do navegador.";
+    }
+  });
 }
 
 async function init() {
-  document.getElementById("downloadBtn").addEventListener("click", confirmDownloadStarted);
+  byId("downloadBtn").addEventListener("click", confirmDownloadStarted);
+  wireCopyLink();
+
+  const detectedKey = detectOS(navigator.userAgent, navigator.platform);
+  if (detectedKey === "mobile") {
+    showMobileView();
+    return;
+  }
 
   let release = null;
   try {
     release = await fetchLatestRelease();
   } catch {
-    setFallback();
-    showSwitcher(null, null);
-    return;
+    release = null;
   }
 
-  const detected = detectOS(navigator.userAgent, navigator.platform);
-  if (detected) {
-    selectOS(release, detected);
-    const toggle = document.getElementById("osToggle");
-    toggle.hidden = false;
-    toggle.addEventListener("click", () => showSwitcher(release, detected), { once: true });
-  } else {
-    setFallback();
-    showSwitcher(release, null);
-  }
+  const choice = chooseDownloadView(release, detectedKey);
+  if (choice.view === "api-failed") showApiFailedView();
+  else if (choice.view === "undetected") showUndetectedView(release);
+  else showDirectView(release, choice.key);
 }
 
 init();

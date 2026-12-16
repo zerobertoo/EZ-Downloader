@@ -24,6 +24,8 @@ export function pickAsset(assets, key) {
  * causa do Rosetta). */
 export function detectOS(userAgent, platform) {
   const ua = `${userAgent} ${platform}`.toLowerCase();
+  // antes de "mac": o UA do iPhone e do iPad contém "like Mac OS X"
+  if (/iphone|ipad|ipod|android|mobile/.test(ua)) return "mobile";
   if (ua.includes("win")) return "win";
   if (ua.includes("mac")) return "mac-arm";
   if (ua.includes("linux") && !ua.includes("android")) return "linux-appimage";
