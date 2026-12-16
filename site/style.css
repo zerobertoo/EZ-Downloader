@@ -129,8 +129,8 @@ body {
 .tape__rule { fill: #b9b19c; }
 .tape__window { fill: #050507; stroke: var(--accent); stroke-width: 1; }
 .tape__pack { fill: #5a4636; stroke: #382b21; stroke-width: 0.6; }
-.tape__run { stroke: #5a4636; stroke-width: 1.6; fill: none; }
-.tape__strand { stroke: #5a4636; stroke-width: 1.4; fill: none; stroke-dasharray: 4 2.5; }
+.tape__run { stroke: #5a4636; stroke-width: 2; fill: none; }
+.tape__strand { stroke: #8f7456; stroke-width: 2; fill: none; stroke-dasharray: 1.2 3.8; }
 .tape__hub-ring,
 .tape__hub-core { fill: var(--paper); }
 .tape__spokes { fill: #5a4636; transform-box: fill-box; transform-origin: center; }
@@ -167,7 +167,7 @@ body {
 }
 
 @keyframes strand {
-  to { stroke-dashoffset: -13; }
+  to { stroke-dashoffset: -5; }
 }
 
 @keyframes stamp {

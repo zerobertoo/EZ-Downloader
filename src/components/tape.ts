@@ -8,6 +8,15 @@ const RIGHT_CENTER = { x: 78, y: 53 };
 const PACK_MAX_RADIUS = 14.2;
 const PACK_MIN_RADIUS = 8.2;
 
+/** Reta tangente por baixo dos dois pacotes: é por onde a fita passa de um carretel ao outro. */
+export function bottomTangent(leftRadius: number, rightRadius: number): string {
+  const normalX = (leftRadius - rightRadius) / (RIGHT_CENTER.x - LEFT_CENTER.x);
+  const normalY = Math.sqrt(1 - normalX ** 2);
+  const point = (center: { x: number; y: number }, radius: number) =>
+    `${(center.x + radius * normalX).toFixed(2)} ${(center.y + radius * normalY).toFixed(2)}`;
+  return `M${point(LEFT_CENTER, leftRadius)} L${point(RIGHT_CENTER, rightRadius)}`;
+}
+
 export interface TapeControl {
   element: SVGSVGElement;
   update(state: TapeState, percent: number): void;
@@ -38,11 +47,10 @@ export function createTape(format: string): TapeControl {
     <rect class="tape__rule" x="46" y="22" width="58" height="1.2" rx="0.6"/>
     <rect class="tape__rule" x="46" y="26.5" width="42" height="1.2" rx="0.6"/>
     <rect class="tape__window" x="21" y="38" width="78" height="31" rx="15.5"/>
-    <path class="tape__run tape__run--top" d=""/>
-    <path class="tape__run tape__run--bottom" d=""/>
+    <path class="tape__run" d="${bottomTangent(PACK_MAX_RADIUS, PACK_MIN_RADIUS)}"/>
     <circle class="tape__pack tape__pack--left" cx="${LEFT_CENTER.x}" cy="${LEFT_CENTER.y}" r="${PACK_MAX_RADIUS}"/>
     <circle class="tape__pack tape__pack--right" cx="${RIGHT_CENTER.x}" cy="${RIGHT_CENTER.y}" r="${PACK_MIN_RADIUS}"/>
-    <path class="tape__strand" d="M${LEFT_CENTER.x + 1} 67.4 L${RIGHT_CENTER.x - 1} 67.4"/>
+    <path class="tape__strand" d="${bottomTangent(PACK_MAX_RADIUS, PACK_MIN_RADIUS)}"/>
     <g class="tape__hub tape__hub--left"><circle class="tape__hub-ring" cx="${LEFT_CENTER.x}" cy="${LEFT_CENTER.y}" r="7.4"/><g class="tape__spokes">${spokes(LEFT_CENTER.x, LEFT_CENTER.y)}</g><circle class="tape__hub-core" cx="${LEFT_CENTER.x}" cy="${LEFT_CENTER.y}" r="2.1"/></g>
     <g class="tape__hub tape__hub--right"><circle class="tape__hub-ring" cx="${RIGHT_CENTER.x}" cy="${RIGHT_CENTER.y}" r="7.4"/><g class="tape__spokes">${spokes(RIGHT_CENTER.x, RIGHT_CENTER.y)}</g><circle class="tape__hub-core" cx="${RIGHT_CENTER.x}" cy="${RIGHT_CENTER.y}" r="2.1"/></g>
     <path class="tape__loose" d="M78 67 C 70 76, 60 70, 52 74 S 36 72, 30 75"/>
@@ -51,8 +59,8 @@ export function createTape(format: string): TapeControl {
   const left = svg.querySelector<SVGCircleElement>(".tape__pack--left")!;
   const right = svg.querySelector<SVGCircleElement>(".tape__pack--right")!;
 
-  const runTop = svg.querySelector<SVGPathElement>(".tape__run--top")!;
-  const runBottom = svg.querySelector<SVGPathElement>(".tape__run--bottom")!;
+  const run = svg.querySelector<SVGPathElement>(".tape__run")!;
+  const strand = svg.querySelector<SVGPathElement>(".tape__strand")!;
 
   return {
     element: svg,
@@ -64,9 +72,9 @@ export function createTape(format: string): TapeControl {
       const rightRadius = radius(progress);
       left.setAttribute("r", leftRadius.toFixed(2));
       right.setAttribute("r", rightRadius.toFixed(2));
-      // a fita sai do topo e da base de um pacote e chega ao outro
-      runTop.setAttribute("d", `M${LEFT_CENTER.x} ${(LEFT_CENTER.y - leftRadius).toFixed(2)} L${RIGHT_CENTER.x} ${(RIGHT_CENTER.y - rightRadius).toFixed(2)}`);
-      runBottom.setAttribute("d", `M${LEFT_CENTER.x} ${(LEFT_CENTER.y + leftRadius).toFixed(2)} L${RIGHT_CENTER.x} ${(RIGHT_CENTER.y + rightRadius).toFixed(2)}`);
+      const path = bottomTangent(leftRadius, rightRadius);
+      run.setAttribute("d", path);
+      strand.setAttribute("d", path);
       svg.dataset.state = state;
     },
   };

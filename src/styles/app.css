@@ -210,8 +210,8 @@
 .tape__rule { fill: #b9b19c; }
 .tape__window { fill: #050507; stroke: #2e2e38; stroke-width: 1; }
 .tape__pack { fill: #5a4636; stroke: #382b21; stroke-width: 0.6; transition: r var(--dur-slow) var(--ease-out); transform-box: fill-box; transform-origin: center; }
-.tape__run { stroke: #5a4636; stroke-width: 1.6; fill: none; }
-.tape__strand { stroke: #5a4636; stroke-width: 1.4; fill: none; stroke-dasharray: 4 2.5; }
+.tape__run { stroke: #5a4636; stroke-width: 2; fill: none; }
+.tape__strand { stroke: #8f7456; stroke-width: 2; fill: none; stroke-dasharray: 1.2 3.8; }
 .tape__hub-ring { fill: var(--paper); }
 .tape__hole { fill: #050507; }
 .tape__spokes { fill: #5a4636; transform-box: fill-box; transform-origin: center; }
@@ -227,13 +227,9 @@
   .tape[data-state="active"] .tape__spokes, .tape[data-state="loading"] .tape__spokes { animation: reel 1.5s linear infinite; }
   .tape[data-state="loading"] .tape__spokes { animation-duration: 0.9s; }
   .tape[data-state="active"] .tape__strand, .tape[data-state="loading"] .tape__strand { animation: strand 0.5s linear infinite; }
-  .tape[data-state="loading"] .tape__pack--left { animation: pack-a 1.8s var(--ease-in-out) infinite alternate; }
-  .tape[data-state="loading"] .tape__pack--right { animation: pack-b 1.8s var(--ease-in-out) infinite alternate; }
 }
 @keyframes reel { to { transform: rotate(-360deg); } }
-@keyframes strand { to { stroke-dashoffset: -13; } }
-@keyframes pack-a { from { transform: scale(1); } to { transform: scale(0.62); } }
-@keyframes pack-b { from { transform: scale(0.62); } to { transform: scale(1); } }
+@keyframes strand { to { stroke-dashoffset: -5; } }
 
 @media (max-width: 680px) {
   .topbar { padding: 0 14px; }
