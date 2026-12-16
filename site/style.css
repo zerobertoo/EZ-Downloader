@@ -122,17 +122,15 @@ body {
 }
 
 .tape__shell { fill: #0e0e12; stroke: #3b3b46; stroke-width: 1.5; }
-.tape__screw { fill: #2c2c35; }
+.tape__flap { fill: #17171d; }
+.tape__notch { fill: #24242c; }
+.tape__panel { fill: #121217; stroke: #24242c; stroke-width: 0.8; }
 .tape__label { fill: var(--paper); }
 .tape__label-band { fill: var(--accent); }
 .tape__format { fill: #14141a; letter-spacing: 0.04em; font-family: "Archivo EZ", system-ui, sans-serif; }
 .tape__rule { fill: #b9b19c; }
 .tape__window { fill: #050507; stroke: var(--accent); stroke-width: 1; }
 .tape__pack { fill: #5a4636; stroke: #382b21; stroke-width: 0.6; }
-.tape__run { stroke: #5a4636; stroke-width: 2; fill: none; stroke-linejoin: round; }
-.tape__guide { fill: #b9b19c; stroke: #3b3b46; stroke-width: 0.6; }
-.tape__roller { fill: #17130f; stroke: #3b3b46; stroke-width: 0.6; }
-.tape__strand { stroke: #8f7456; stroke-width: 2; fill: none; stroke-dasharray: 1.2 3.8; }
 .tape__hub-ring,
 .tape__hub-core { fill: var(--paper); }
 .tape__spokes { fill: #5a4636; transform-box: fill-box; transform-origin: center; }
@@ -156,9 +154,6 @@ body {
   .tape__spokes {
     animation: reel 1.5s linear infinite;
   }
-  .tape__strand {
-    animation: strand 0.5s linear infinite;
-  }
   .stamp {
     animation: stamp 560ms var(--ease-out) 600ms both;
   }
@@ -166,10 +161,6 @@ body {
 
 @keyframes reel {
   to { transform: rotate(-360deg); }
-}
-
-@keyframes strand {
-  to { stroke-dashoffset: -5; }
 }
 
 @keyframes stamp {

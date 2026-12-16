@@ -1,31 +1,27 @@
 import { describe, expect, it } from "vitest";
-import { tapePath } from "./tape";
+import { packRadii } from "./tape";
 
-function points(path: string): Array<{ x: number; y: number }> {
-  const numbers = path.match(/-?\d+(\.\d+)?/g)!.map(Number);
-  return [0, 2, 4, 6].map((index) => ({ x: numbers[index], y: numbers[index + 1] }));
-}
-
-describe("tapePath", () => {
-  it("passa pelos dois pinos-guia da frente, de um canto ao outro, em linha reta", () => {
-    const [, leftGuide, rightGuide] = points(tapePath(14.2, 8.2));
-    expect(leftGuide.y).toBeCloseTo(rightGuide.y, 5);
-    expect(leftGuide.x).toBeLessThan(rightGuide.x);
+describe("packRadii", () => {
+  it("começa com o pacote da esquerda cheio e o da direita vazio", () => {
+    const { left, right } = packRadii(0);
+    expect(left).toBeGreaterThan(right);
   });
 
-  it("encosta na borda de cada pacote, pelo lado de fora", () => {
-    const [leftPoint, , , rightPoint] = points(tapePath(14.2, 8.2));
-    expect(Math.hypot(leftPoint.x - 42, leftPoint.y - 53)).toBeCloseTo(14.2, 1);
-    expect(Math.hypot(rightPoint.x - 78, rightPoint.y - 53)).toBeCloseTo(8.2, 1);
-    expect(leftPoint.x).toBeLessThan(42);
-    expect(rightPoint.x).toBeGreaterThan(78);
+  it("termina com o pacote da direita cheio e o da esquerda vazio", () => {
+    const { left, right } = packRadii(1);
+    expect(right).toBeGreaterThan(left);
   });
 
-  it("é tangente ao pacote: o trecho até o pino é perpendicular ao raio", () => {
-    const [leftPoint, leftGuide] = points(tapePath(14.2, 8.2));
-    const radius = { x: leftPoint.x - 42, y: leftPoint.y - 53 };
-    const segment = { x: leftGuide.x - leftPoint.x, y: leftGuide.y - leftPoint.y };
-    // o caminho SVG é arredondado a 2 casas, o que desvia o produto escalar em centésimos
-    expect(Math.abs(radius.x * segment.x + radius.y * segment.y)).toBeLessThan(0.2);
+  it("conserva a área da fita enrolada em qualquer ponto", () => {
+    const area = (progress: number) => {
+      const { left, right } = packRadii(progress);
+      return left ** 2 + right ** 2;
+    };
+    expect(area(0.37)).toBeCloseTo(area(0), 5);
+    expect(area(0.8)).toBeCloseTo(area(0), 5);
+  });
+
+  it("nunca passa do tamanho da janela", () => {
+    expect(Math.max(packRadii(0).left, packRadii(1).right)).toBeLessThanOrEqual(13.2);
   });
 });
