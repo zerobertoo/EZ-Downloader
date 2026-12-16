@@ -106,7 +106,6 @@ body {
   line-height: 1.5;
 }
 
-/* ── Fita ───────────────────────────────────────────────────── */
 /* Mesmo desenho e mesmas cores da fita do app (src/components/tape.ts). */
 .tape-stage {
   position: relative;
@@ -169,7 +168,6 @@ body {
   100% { opacity: 1; transform: rotate(-6deg) scale(1); }
 }
 
-/* ── Card de ação ───────────────────────────────────────────── */
 .action-card {
   display: flex;
   flex-direction: column;
@@ -377,7 +375,6 @@ body {
   opacity: 0.7;
 }
 
-/* ── Print do app ───────────────────────────────────────────── */
 .app-shot {
   width: min(100%, 720px);
   margin: 12px 0 0;
@@ -426,7 +423,6 @@ body {
   opacity: 0.5;
 }
 
-/* ── Seletor de tema ────────────────────────────────────────── */
 .theme-picker {
   position: fixed;
   top: 16px;
@@ -530,8 +526,6 @@ body {
   opacity: 0;
 }
 
-/* ── Fundo ──────────────────────────────────────────────────── */
-/* A rede fica quieta atrás do conteúdo: a fita é quem chama atenção. */
 .bg-canvas {
   position: fixed;
   inset: 0;

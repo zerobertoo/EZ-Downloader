@@ -1,4 +1,3 @@
-/** Textos de cada situação da página; o diagnóstico de cada uma é diferente. */
 export const VIEW_COPY = {
   mobile: {
     note: "O EZ Downloader é um app para computador. Abra este site no Windows, no Mac ou no Linux para baixar.",
